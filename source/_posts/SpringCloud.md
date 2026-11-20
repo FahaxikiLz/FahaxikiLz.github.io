@@ -3628,9 +3628,42 @@ eureka:
 > - GatewayFilter 
 > - GlobalFilter
 
-#### [常用的GatewayFilter](https://cloud.spring.io/spring-cloud-static/spring-cloud-gateway/2.2.1.RELEASE/reference/html/#the-addrequestparameter-gatewayfilter-factory)
+#### 常用的GatewayFilter
 
-> 这样和Predicate差不多
+**请求头/参数操作**
+
+- **AddRequestHeader**：添加请求头（若已存在则保留原值）。
+- **SetRequestHeader**：覆盖请求头（强制设为指定值）。
+- **RemoveRequestHeader**：移除敏感或不需要的请求头。
+- **MapRequestHeader**：将现有请求头的值映射到新的请求头（如将 `X-User-Id` 映射为 `userId`）。
+- **AddRequestParameter**：添加请求参数（支持 GET/POST）。
+- **RemoveRequestParameter**：移除敏感参数（如 password）。
+
+**响应头/体操作**
+
+- **AddResponseHeader**：添加响应头（如缓存控制）。
+- **SetResponseHeader**：覆盖响应头。
+- **RemoveResponseHeader**：移除暴露内部信息的响应头。
+- **DedupeResponseHeader**：去除重复的响应头（常用于解决 CORS 重复头问题）。
+- **RewriteResponseHeader**：通过正则重写响应头的值（如脱敏处理）。
+
+**路径处理**
+
+- **StripPrefix**：剥离路径前缀（如将 `/api/user` 剥离后转发为 `/user`）。
+- **PrefixPath**：添加路径前缀。
+- **RewritePath**：使用正则灵活重写路径。
+
+**流量与安全控制**
+
+- **RequestRateLimiter**：限流（基于 KeyResolver，超出限制返回 429）。
+- **CircuitBreaker**：熔断降级（集成 Resilience4J，支持 `fallbackUri` 降级地址）。
+- **RequestSize**：限制请求体大小（防止大文件压垮后端，超出返回 413）。
+- **SecureHeaders**：添加一系列安全响应头（如 `X-Frame-Options`）。
+
+**状态与重定向**
+
+- **SetStatus**：强制设置响应状态码（如 401）。
+- **RedirectTo**：执行 30x 重定向
 
 ![image-20221204133049074](SpringCloud/image-20221204133049074.png)
 
@@ -5173,10 +5206,10 @@ public class ConfigClientController {
 > - 2.初始化mysql数据库，数据库初始化文件：`config/nacos-mysql.sql`
 >
 >   ```mysql
->    
+>      
 >   CREATE DATABASE nacos_config;
 >   USE nacos_config;
->    
+>      
 >   /******************************************/
 >   /*   数据库全名 = nacos_config   */
 >   /*   表名称 = config_info   */
@@ -5201,7 +5234,7 @@ public class ConfigClientController {
 >     PRIMARY KEY (`id`),
 >     UNIQUE KEY `uk_configinfo_datagrouptenant` (`data_id`,`group_id`,`tenant_id`)
 >   ) ENGINE=INNODB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='config_info';
->    
+>      
 >   /******************************************/
 >   /*   数据库全名 = nacos_config   */
 >   /*   表名称 = config_info_aggr   */
@@ -5421,10 +5454,10 @@ public class ConfigClientController {
 > - SQL脚本文件在`config/nacos-mysql.sql`
 >
 >   ```mysql
->    
+>      
 >   CREATE DATABASE nacos_config;
 >   USE nacos_config;
->    
+>      
 >   /******************************************/
 >   /*   数据库全名 = nacos_config   */
 >   /*   表名称 = config_info   */
@@ -5449,7 +5482,7 @@ public class ConfigClientController {
 >     PRIMARY KEY (`id`),
 >     UNIQUE KEY `uk_configinfo_datagrouptenant` (`data_id`,`group_id`,`tenant_id`)
 >   ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='config_info';
->   
+>     
 >   /******************************************/
 >   /*   数据库全名 = nacos_config   */
 >   /*   表名称 = config_info_aggr   */
