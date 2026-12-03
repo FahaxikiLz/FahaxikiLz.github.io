@@ -56,9 +56,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.css">
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-math@4.0.0/dist/style.css">
-<!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"><link rel="alternate" href="/atom.xml" title="爱哭的小河豚" type="application/atom+xml">
-
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0">
 <style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="alternate" href="/atom.xml" title="爱哭的小河豚" type="application/atom+xml">
 </head>
 
 
@@ -383,14 +383,14 @@
                 
                 <div class="info-break-policy">
                     <i class="far fa-file-word fa-fw"></i>文章字数:&nbsp;&nbsp;
-                    45.4k
+                    45.8k
                 </div>
                 
 
                 
                 <div class="info-break-policy">
                     <i class="far fa-clock fa-fw"></i>阅读时长:&nbsp;&nbsp;
-                    175 分
+                    176 分
                 </div>
                 
 
@@ -418,7 +418,7 @@
 
         <div class="card-content article-card-content">
             <div id="articleContent">
-                <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css"><h2 id="第1章-使用-Arduino-开发-ESP32-简介"><a href="#第1章-使用-Arduino-开发-ESP32-简介" class="headerlink" title="第1章 使用 Arduino 开发 ESP32 简介"></a>第1章 使用 Arduino 开发 ESP32 简介</h2><h3 id="ESP32-开发板介绍"><a href="#ESP32-开发板介绍" class="headerlink" title="ESP32 开发板介绍"></a>ESP32 开发板介绍</h3><p>ESP32 是一款国产芯片，这个芯片专为移动设备、可穿戴设备与物联网应用而设计，集成了低功耗蓝牙和 Wi-Fi。这也是为什么 ESP32 在 DIY 爱好者中备受推崇的原因。</p>
+                <h2 id="第1章-使用-Arduino-开发-ESP32-简介"><a href="#第1章-使用-Arduino-开发-ESP32-简介" class="headerlink" title="第1章 使用 Arduino 开发 ESP32 简介"></a>第1章 使用 Arduino 开发 ESP32 简介</h2><h3 id="ESP32-开发板介绍"><a href="#ESP32-开发板介绍" class="headerlink" title="ESP32 开发板介绍"></a>ESP32 开发板介绍</h3><p>ESP32 是一款国产芯片，这个芯片专为移动设备、可穿戴设备与物联网应用而设计，集成了低功耗蓝牙和 Wi-Fi。这也是为什么 ESP32 在 DIY 爱好者中备受推崇的原因。</p>
 <p><img src="/medias/loading.gif" data-original="/2026/07/25/esp32/img_001.png"></p>
 <p>其中模块的含义：</p>
 <table>
@@ -3830,7 +3830,7 @@ CheapStepper <span class="token function">stepper</span> <span class="token punc
 <h3 id="实验原理-14"><a href="#实验原理-14" class="headerlink" title="实验原理"></a>实验原理</h3><p>LED 8*8 点阵屏模块是一种常见的 LED 屏幕模块，它由 8 行 8 列的 LED 点阵组成。每个 LED 点可以控制亮灭，通过对每个点的亮灭状态的控制，可以在屏幕上显示出各种图案和文字等信息。</p>
 <p>这个 8x8 点阵的原理，其实与数码管是一样的。看看下面的原理图就知道了。</p>
 <p><img src="/medias/loading.gif" data-original="/2026/07/25/esp32/img_114.png"></p>
-<p>从图中可以看出，LED 点阵屏由 64 个发光二极管组成，且每个发光二极管是放置在行线和列线的交叉点上，当对应的某一列置 1 电平，某一行置 0 电平，则相应的二极管就亮，我们这款点阵屏是共阴型的，共阳型则相反，给列置 0 电平，给行置 1 电平。</p>
+<p>从图中可以看出，LED 点阵屏由 64 个发光二极管组成，且每个发光二极管是放置在行线和列线的交叉点上，当<strong>对应的某一列置 1 电平，某一行置 0 电平，则相应的二极管就亮，我们这款点阵屏是共阴型的，共阳型则相反，给列置 0 电平，给行置 1 电平。</strong></p>
 <p><img src="/medias/loading.gif" data-original="/2026/07/25/esp32/img_115.png"></p>
 <p>直接使用 I/O 口驱动，占用较多的 I/O 口资源，特别是随着点阵屏的数量增加，所以一般的应用，会选择专用的驱动芯片，例如 74HC595，MAX7219 等等。</p>
 <h3 id="硬件电路设计-15"><a href="#硬件电路设计-15" class="headerlink" title="硬件电路设计"></a>硬件电路设计</h3><p>物料清单（BOM 表）：</p>
@@ -4018,13 +4018,25 @@ CheapStepper <span class="token function">stepper</span> <span class="token punc
 
 <hr>
 <h2 id="第23章-继电器模块"><a href="#第23章-继电器模块" class="headerlink" title="第23章 继电器模块"></a>第23章 继电器模块</h2><p>这节课我们来学习继电器模块。</p>
-<h3 id="实验原理-15"><a href="#实验原理-15" class="headerlink" title="实验原理"></a>实验原理</h3><p><img src="/medias/loading.gif" data-original="/2026/07/25/esp32/img_120.png"></p>
-<p>为什么我们要使用继电器呢？继电器可以将小电流转化为大电流，从而控制大功率电器的开关。例如，当我们需要控制家里的电灯或电器时，由于电灯或电器的负载电流较大，直接用微控制器或其他低功率电子元件控制开关是不现实的，这时就需要用继电器来控制开关。另外，继电器还可以实现电路的隔离，从而保护低功率电子元件，使其不会受到高电压或大电流的影响。因此，在很多电子控制系统中，继电器都是不可或缺的重要元件。</p>
-<p>继电器是一种电气控制设备，用于在低电压电路中控制高电压电路的开关。它是由一个线圈、一组可触点和一个机械部件组成。当线圈通电时，机械部件会移动，使可触点连接或断开高电压电路。</p>
-<p><img src="/medias/loading.gif" data-original="/2026/07/25/esp32/img_121.png"></p>
-<p>继电器的工作原理是利用电磁作用原理，将电路切换从一个电路转变为另一个电路。继电器的电路中有一个线圈，当电流通过线圈时，产生磁场使线圈中的铁芯吸引可移动触点，使它与固定触点相连或断开。固定触点是电路的一部分，而可移动触点是独立的。</p>
+<h3 id="实验原理-15"><a href="#实验原理-15" class="headerlink" title="实验原理"></a>实验原理</h3><p><img src="/medias/loading.gif" data-original="/2026/07/25/esp32/image-20261021173210294.png" alt="image-20261021173210294"></p>
+<p>为什么我们要使用继电器呢？<strong>继电器可以将小电流转化为大电流，从而控制大功率电器的开关。</strong>例如，当我们需要控制家里的电灯或电器时，由于电灯或电器的负载电流较大，直接用微控制器或其他低功率电子元件控制开关是不现实的，这时就需要用继电器来控制开关。另外，<strong>继电器还可以实现电路的隔离，从而保护低功率电子元件，使其不会受到高电压或大电流的影响。</strong>因此，在很多电子控制系统中，继电器都是不可或缺的重要元件。</p>
+<p>继电器是一种电气控制设备，<strong>用于在低电压电路中控制高电压电路的开关。</strong>它是由一个线圈、一组可触点和一个机械部件组成。当线圈通电时，机械部件会移动，使可触点连接或断开高电压电路。</p>
+<p><img src="/medias/loading.gif" data-original="/2026/07/25/esp32/c7663cdcd3d2aa66a266a02dc510ab74.gif" alt="img"></p>
+<p><strong>继电器的工作原理是利用电磁作用原理，将电路切换从一个电路转变为另一个电路。</strong>继电器的电路中有一个线圈，当电流通过线圈时，产生磁场使线圈中的铁芯吸引可移动触点，使它与固定触点相连或断开。固定触点是电路的一部分，而可移动触点是独立的。</p>
 <p><img src="/medias/loading.gif" data-original="/2026/07/25/esp32/img_122.png"></p>
 <p>继电器的使用可以实现多个电路之间的隔离，也可以使开关电路控制更大功率的设备。例如，可以使用低电平的开关电路控制高电平的电机，从而实现电机的控制。</p>
+<p>不管继电器模块是否一样，或封装不同。大概的引脚图如下所示：</p>
+<p><img src="/medias/loading.gif" data-original="/2026/07/25/esp32/image-20261021173241329.png" alt="image-20261021173241329"></p>
+<p>VCC（+）： 供电正极。连接此引脚到电源（通常是直流电源），以提供继电器线圈所需的电流。</p>
+<p>GND（-）： 地。连接此引脚到电源的负极或地。</p>
+<p>IN（或者类似标记）： 控制输入。通常用于连接控制信号，当该信号变化时，继电器将切换状态。</p>
+<p>NC（Normally Closed）： 常闭接口，继电器吸合前与COM连接，吸合后悬空</p>
+<p>COM（Common）： 公共端，通常是中间的触点，与常开或常闭触点相连。</p>
+<p>NO（Normally Open）： 常开接口，继电器吸合前悬空，吸合后与COM连接</p>
+<p>开路即通路、断路，闭合指的是开关闭合，也就是说，在没有任何上电之类 的动作时，NC和COM端相当于已经连通</p>
+<p> 在一般情况下NC是闭合的，所以我们要接到NO接口，然后信号输入引脚即IN引脚给高电平，NC端断，NO端合，负载端电路形成闭合回路，开始工作，当IN端给低电平时，NO端断，负载即停止工作。</p>
+<p><img src="/medias/loading.gif" data-original="/2026/07/25/esp32/4d44c20f70a33351747fb99f6eb2155f.png" alt="2b9035532d0f40c49c2139c3a84ecf70.png"></p>
+<p> 如果想一直工作，给信号停止工作，即把线接在NC端就行了。</p>
 <h3 id="硬件电路设计-16"><a href="#硬件电路设计-16" class="headerlink" title="硬件电路设计"></a>硬件电路设计</h3><p>物料清单（BOM 表）：</p>
 <table>
 <thead>
@@ -5206,18 +5218,17 @@ char <span class="token function">read_keypad</span><span class="token punctuati
 <article id="prenext-posts" class="prev-next articles">
     <div class="row article-row">
         
-        <div class="article col s12 m6" data-aos="fade-up" data-aos="fade-up">
+        <div class="article col s12 m6" data-aos="fade-up">
             <div class="article-badge left-badge text-color">
-                <i class="far fa-dot-circle"></i>&nbsp;本篇
-            </div>
+                <i class="fas fa-chevron-left"></i>&nbsp;上一篇</div>
             <div class="card">
-                <a href="/2026/07/25/esp32/">
+                <a href="/2026/12/03/java-zhuan-ai-ying-yong-kai-fa-xue-xi-lu-xian/">
                     <div class="card-image">
                         
                         
-                        <img src="/medias/loading.gif" data-original="/medias/featureimages/9.jpg" class="responsive-img" alt="ESP32">
+                        <img src="/medias/loading.gif" data-original="/medias/featureimages/16.jpg" class="responsive-img" alt="Java 后端 → AI 应用开发（LLM 工程）学习路线">
                         
-                        <span class="card-title">ESP32</span>
+                        <span class="card-title">Java 后端 → AI 应用开发（LLM 工程）学习路线</span>
                     </div>
                 </a>
                 <div class="card-content article-content">
@@ -5227,27 +5238,26 @@ char <span class="token function">read_keypad</span><span class="token punctuati
                         
                     </div>
                     <div class="publish-info">
-                            <span class="publish-date">
-                                <i class="far fa-clock fa-fw icon-date"></i>2026-07-25
-                            </span>
+                        <span class="publish-date">
+                            <i class="far fa-clock fa-fw icon-date"></i>2026-12-03
+                        </span>
                         <span class="publish-author">
                             
                             <i class="fas fa-bookmark fa-fw icon-category"></i>
                             
-                            <a href="/categories/%E5%B5%8C%E5%85%A5%E5%BC%8F/" class="post-category">
-                                    嵌入式
+                            <a href="/categories/AI/" class="post-category">
+                                    AI
                                 </a>
                             
                             
                         </span>
                     </div>
                 </div>
-
                 
                 <div class="card-action article-tags">
                     
-                    <a href="/tags/ESP32/">
-                        <span class="chip bg-color">ESP32</span>
+                    <a href="/tags/Java-%E5%90%8E%E7%AB%AF-%E2%86%92-AI-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%EF%BC%88LLM-%E5%B7%A5%E7%A8%8B%EF%BC%89%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/">
+                        <span class="chip bg-color">Java 后端 → AI 应用开发（LLM 工程）学习路线</span>
                     </a>
                     
                 </div>
@@ -5439,7 +5449,7 @@ char <span class="token function">read_keypad</span><span class="token punctuati
             <br>
             
                 &nbsp;<i class="fas fa-chart-area"></i>&nbsp;站点总字数:&nbsp;<span
-                        class="white-color">1271.8k</span>
+                        class="white-color">1300.2k</span>
             
             
             

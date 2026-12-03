@@ -6,7 +6,7 @@
   <link href="http://fahaxikilz.github.io/atom.xml" rel="self"/>
   
   <link href="http://fahaxikilz.github.io/"/>
-  <updated>2026-10-21T07:55:28.603Z</updated>
+  <updated>2026-12-03T06:18:29.768Z</updated>
   <id>http://fahaxikilz.github.io/</id>
   
   <author>
@@ -17,18 +17,43 @@
   <generator uri="https://hexo.io/">Hexo</generator>
   
   <entry>
+    <title>Java 后端 → AI 应用开发（LLM 工程）学习路线</title>
+    <link href="http://fahaxikilz.github.io/2026/12/03/java-zhuan-ai-ying-yong-kai-fa-xue-xi-lu-xian/"/>
+    <id>http://fahaxikilz.github.io/2026/12/03/java-zhuan-ai-ying-yong-kai-fa-xue-xi-lu-xian/</id>
+    <published>2026-12-03T06:18:13.000Z</published>
+    <updated>2026-12-03T06:18:29.768Z</updated>
+    
+    
+      
+      
+        
+        
+    <summary type="html">&lt;h2 id=&quot;零、先定方向（读这一节再决定要不要开始）&quot;&gt;&lt;a href=&quot;#零、先定方向（读这一节再决定要不要开始）&quot; class=&quot;headerlink&quot;</summary>
+        
+      
+    
+    
+    
+    <category term="AI" scheme="http://fahaxikilz.github.io/categories/AI/"/>
+    
+    
+    <category term="Java 后端 → AI 应用开发（LLM 工程）学习路线" scheme="http://fahaxikilz.github.io/tags/Java-%E5%90%8E%E7%AB%AF-%E2%86%92-AI-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%EF%BC%88LLM-%E5%B7%A5%E7%A8%8B%EF%BC%89%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/"/>
+    
+  </entry>
+  
+  <entry>
     <title>ESP32</title>
     <link href="http://fahaxikilz.github.io/2026/07/25/esp32/"/>
     <id>http://fahaxikilz.github.io/2026/07/25/esp32/</id>
     <published>2026-07-25T13:10:11.000Z</published>
-    <updated>2026-10-21T07:55:28.603Z</updated>
+    <updated>2026-10-21T09:39:34.815Z</updated>
     
     
       
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h2 id=&quot;第1章-使用-Arduino-开发-ESP32-简介&quot;&gt;&lt;a</summary>
+    <summary type="html">&lt;h2 id=&quot;第1章-使用-Arduino-开发-ESP32-简介&quot;&gt;&lt;a href=&quot;#第1章-使用-Arduino-开发-ESP32-简介&quot; class=&quot;headerlink&quot; title=&quot;第1章 使用 Arduino 开发 ESP32 简介&quot;&gt;&lt;/a&gt;第1章 使用</summary>
         
       
     
@@ -493,31 +518,6 @@
     
     
     <category term="Seata保姆级安装教程" scheme="http://fahaxikilz.github.io/tags/Seata%E4%BF%9D%E5%A7%86%E7%BA%A7%E5%AE%89%E8%A3%85%E6%95%99%E7%A8%8B/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>数据结构与算法</title>
-    <link href="http://fahaxikilz.github.io/2024/03/02/shu-ju-jie-gou-yu-suan-fa/"/>
-    <id>http://fahaxikilz.github.io/2024/03/02/shu-ju-jie-gou-yu-suan-fa/</id>
-    <published>2024-03-02T13:06:30.000Z</published>
-    <updated>2025-07-21T06:20:14.100Z</updated>
-    
-    
-      
-      
-        
-        
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h1 id=&quot;Hello-算法&quot;&gt;&lt;a href=&quot;#Hello-算法&quot;</summary>
-        
-      
-    
-    
-    
-    <category term="进阶技术" scheme="http://fahaxikilz.github.io/categories/%E8%BF%9B%E9%98%B6%E6%8A%80%E6%9C%AF/"/>
-    
-    
-    <category term="数据结构" scheme="http://fahaxikilz.github.io/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/"/>
     
   </entry>
   

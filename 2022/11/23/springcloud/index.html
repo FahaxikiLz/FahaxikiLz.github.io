@@ -58,9 +58,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.css">
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-math@4.0.0/dist/style.css">
-<!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"><link rel="alternate" href="/atom.xml" title="爱哭的小河豚" type="application/atom+xml">
-
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0">
 <style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="alternate" href="/atom.xml" title="爱哭的小河豚" type="application/atom+xml">
 </head>
 
 
@@ -378,21 +378,21 @@
                 
                 <div class="post-date info-break-policy">
                     <i class="far fa-calendar-check fa-fw"></i>更新日期:&nbsp;&nbsp;
-                    2025-07-21
+                    2026-11-18
                 </div>
                 
 
                 
                 <div class="info-break-policy">
                     <i class="far fa-file-word fa-fw"></i>文章字数:&nbsp;&nbsp;
-                    47.5k
+                    47.8k
                 </div>
                 
 
                 
                 <div class="info-break-policy">
                     <i class="far fa-clock fa-fw"></i>阅读时长:&nbsp;&nbsp;
-                    223 分
+                    224 分
                 </div>
                 
 
@@ -420,7 +420,7 @@
 
         <div class="card-content article-card-content">
             <div id="articleContent">
-                <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css"><h1 id="1-微服务概述"><a href="#1-微服务概述" class="headerlink" title="1.微服务概述"></a>1.微服务概述</h1><h2 id="什么是微服务？"><a href="#什么是微服务？" class="headerlink" title="什么是微服务？"></a>什么是微服务？</h2><blockquote>
+                <h1 id="1-微服务概述"><a href="#1-微服务概述" class="headerlink" title="1.微服务概述"></a>1.微服务概述</h1><h2 id="什么是微服务？"><a href="#什么是微服务？" class="headerlink" title="什么是微服务？"></a>什么是微服务？</h2><blockquote>
 <ul>
 <li>微服务化的核心就是将传统的一站式应用，根据业务拆分成一个一个的服务，彻底地去耦合,每一个微服务提供单个业务功能的服务，一个服务做一件事，从技术角度看就是一种小而独立的处理过程，类似进程概念，能够自行单独启动或销毁，拥有自己独立的数据库。</li>
 <li>Spring Cloud=分布式微服务架构下的一站式解决方案，是各个微服务架构落地技术的集合体，俗称微服务全家桶</li>
@@ -3423,9 +3423,41 @@
 <li>GlobalFilter</li>
 </ul>
 </blockquote>
-<h4 id="常用的GatewayFilter"><a href="#常用的GatewayFilter" class="headerlink" title="常用的GatewayFilter"></a><a target="_blank" rel="noopener" href="https://cloud.spring.io/spring-cloud-static/spring-cloud-gateway/2.2.1.RELEASE/reference/html/#the-addrequestparameter-gatewayfilter-factory">常用的GatewayFilter</a></h4><blockquote>
-<p>这样和Predicate差不多</p>
-</blockquote>
+<h4 id="常用的GatewayFilter"><a href="#常用的GatewayFilter" class="headerlink" title="常用的GatewayFilter"></a>常用的GatewayFilter</h4><p><strong>请求头/参数操作</strong></p>
+<ul>
+<li><strong>AddRequestHeader</strong>：添加请求头（若已存在则保留原值）。</li>
+<li><strong>SetRequestHeader</strong>：覆盖请求头（强制设为指定值）。</li>
+<li><strong>RemoveRequestHeader</strong>：移除敏感或不需要的请求头。</li>
+<li><strong>MapRequestHeader</strong>：将现有请求头的值映射到新的请求头（如将 <code>X-User-Id</code> 映射为 <code>userId</code>）。</li>
+<li><strong>AddRequestParameter</strong>：添加请求参数（支持 GET/POST）。</li>
+<li><strong>RemoveRequestParameter</strong>：移除敏感参数（如 password）。</li>
+</ul>
+<p><strong>响应头/体操作</strong></p>
+<ul>
+<li><strong>AddResponseHeader</strong>：添加响应头（如缓存控制）。</li>
+<li><strong>SetResponseHeader</strong>：覆盖响应头。</li>
+<li><strong>RemoveResponseHeader</strong>：移除暴露内部信息的响应头。</li>
+<li><strong>DedupeResponseHeader</strong>：去除重复的响应头（常用于解决 CORS 重复头问题）。</li>
+<li><strong>RewriteResponseHeader</strong>：通过正则重写响应头的值（如脱敏处理）。</li>
+</ul>
+<p><strong>路径处理</strong></p>
+<ul>
+<li><strong>StripPrefix</strong>：剥离路径前缀（如将 <code>/api/user</code> 剥离后转发为 <code>/user</code>）。</li>
+<li><strong>PrefixPath</strong>：添加路径前缀。</li>
+<li><strong>RewritePath</strong>：使用正则灵活重写路径。</li>
+</ul>
+<p><strong>流量与安全控制</strong></p>
+<ul>
+<li><strong>RequestRateLimiter</strong>：限流（基于 KeyResolver，超出限制返回 429）。</li>
+<li><strong>CircuitBreaker</strong>：熔断降级（集成 Resilience4J，支持 <code>fallbackUri</code> 降级地址）。</li>
+<li><strong>RequestSize</strong>：限制请求体大小（防止大文件压垮后端，超出返回 413）。</li>
+<li><strong>SecureHeaders</strong>：添加一系列安全响应头（如 <code>X-Frame-Options</code>）。</li>
+</ul>
+<p><strong>状态与重定向</strong></p>
+<ul>
+<li><strong>SetStatus</strong>：强制设置响应状态码（如 401）。</li>
+<li><strong>RedirectTo</strong>：执行 30x 重定向</li>
+</ul>
 <p><img src="/medias/loading.gif" data-original="/2022/11/23/springcloud/image-20221204133049074.png" alt="image-20221204133049074"></p>
 <h4 id="自定义全局GlobalFilter"><a href="#自定义全局GlobalFilter" class="headerlink" title="自定义全局GlobalFilter"></a>自定义全局GlobalFilter</h4><pre class="line-numbers language-java" data-language="java"><code class="language-java"><span class="token keyword">package</span> <span class="token namespace">com<span class="token punctuation">.</span>atguigu<span class="token punctuation">.</span>springcloud<span class="token punctuation">.</span></span><span class="token class-name">Filter</span><span class="token punctuation">;</span>
 
@@ -4641,10 +4673,10 @@
 <li><p>1.安装数据库，版本要求：5.6.5+</p>
 </li>
 <li><p>2.初始化mysql数据库，数据库初始化文件：<code>config/nacos-mysql.sql</code></p>
-<pre class="line-numbers language-mysql" data-language="mysql"><code class="language-mysql"> 
+<pre class="line-numbers language-mysql" data-language="mysql"><code class="language-mysql">   
 CREATE DATABASE nacos_config;
 USE nacos_config;
- 
+   
 /******************************************/
 /*   数据库全名 = nacos_config   */
 /*   表名称 = config_info   */
@@ -4669,7 +4701,7 @@ CREATE TABLE `config_info` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_configinfo_datagrouptenant` (`data_id`,`group_id`,`tenant_id`)
 ) ENGINE=INNODB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='config_info';
- 
+   
 /******************************************/
 /*   数据库全名 = nacos_config   */
 /*   表名称 = config_info_aggr   */
@@ -4881,10 +4913,10 @@ INSERT INTO roles (username, role) VALUES ('nacos', 'ROLE_ADMIN');<span aria-hid
 <li><p>执行sql脚本文件创建nacos的数据库</p>
 </li>
 <li><p>SQL脚本文件在<code>config/nacos-mysql.sql</code></p>
-<pre class="line-numbers language-mysql" data-language="mysql"><code class="language-mysql"> 
+<pre class="line-numbers language-mysql" data-language="mysql"><code class="language-mysql">   
 CREATE DATABASE nacos_config;
 USE nacos_config;
- 
+   
 /******************************************/
 /*   数据库全名 = nacos_config   */
 /*   表名称 = config_info   */
@@ -4909,7 +4941,7 @@ CREATE TABLE `config_info` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_configinfo_datagrouptenant` (`data_id`,`group_id`,`tenant_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='config_info';
-
+  
 /******************************************/
 /*   数据库全名 = nacos_config   */
 /*   表名称 = config_info_aggr   */
@@ -9346,7 +9378,7 @@ CREATE TABLE IF NOT EXISTS `undo_log`
             <br>
             
                 &nbsp;<i class="fas fa-chart-area"></i>&nbsp;站点总字数:&nbsp;<span
-                        class="white-color">1271.8k</span>
+                        class="white-color">1300.2k</span>
             
             
             
