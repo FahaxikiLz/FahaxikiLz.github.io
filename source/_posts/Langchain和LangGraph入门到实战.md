@@ -209,7 +209,6 @@ AI也是一样，要想让AI产生智慧，就必须用**海量的数据**来训
 - “给我推荐点清淡的” → **大模型**
 - 最终下单、扣钱 → **传统程序**
 
-> 2139-fe0f
 > 在传统应用开发中介入AI大模型，充分利用两者的优势。既能利用AI实现更加便捷的人机交互，更好的理解用户意图，又能利用传统编程保证安全性和准确性，强强联合，这就是大模型应用开发的真谛！
 
 综上所述，大模型应用就是整合传统程序和大模型的能力和优势来开发的一种应用。
@@ -334,7 +333,6 @@ DeepSeek官方对外提供的大模型API服务是需要收费的，因此我们
 
 <img src="Langchain和LangGraph入门到实战/img_ZsItbncYzo.png" width="600">
 
-> 2757
 > **注意**：API key只有在创建时可以查看，以后都无法查看了。所以需要在创建时妥善保管自己的API key
 
 OK，准备工作完成。
@@ -426,7 +424,6 @@ curl https://api.deepseek.com/chat/completions \
 
 🔗 [阿里云登录 - 欢迎登录阿里云，安全稳定的云计算服务平台](https://account.aliyun.com/)
 
-> 203c-fe0f
 > **注意**：账号需要进行个人实名认证，否则后续会有警告~
 
 然后访问百炼平台，开通服务：
@@ -515,7 +512,6 @@ curl https://api.deepseek.com/chat/completions \
 
 <img src="Langchain和LangGraph入门到实战/img_Rj7Sbas5Xo.png" width="600">
 
-> 1f3c6
 > **注意：**
 > Ollama默认安装目录是C盘的用户目录，如果**不希望安装在C盘**的话（其实C盘如果足够大放C盘也没事），就不能直接双击安装了。需要通过**命令行安装**。
 
@@ -577,7 +573,6 @@ ollama是一个模型管理工具和平台，它提供了很多国内外常见�
 
 <img src="Langchain和LangGraph入门到实战/img_S4dOb3Teqo.png" width="600">
 
-> 1f3c6
 > **注意：**
 > - 首次运行命令需要下载模型，根据模型大小不同下载时长在5分钟~1小时不等，请耐心等待下载完成。
 > - ollama控制台是一个封装好的AI对话产品，与ChatGPT类似，具备会话记忆功能。
@@ -1205,7 +1200,6 @@ LangChain 由 Harrison Chase 创建于2022年10月，是用于开发**智能体�
 
 <img src="Langchain和LangGraph入门到实战/img_BB0TbltQzo.png" width="600">
 
-> 1f4cc
 > 总结：
 > LangChain是智能体开发平台，包含一套各种帮助开发、测试、评估智能体的框架。核心包括：
 > - LangChain：用于快速构建智能体，可兼容任何模型提供商。
@@ -1449,7 +1443,6 @@ OK，弄明白了Agent的原理，我们不难发现，Agent中最重要的两�
 
 LangChain支持现在市面上大部分的大语言模型（LLM），并且提供了统一的模型调用接口。使您可以轻松访问许多不同的模型提供者，并且在模型之间进行试验和切换也变得很容易。
 
-> 2139-fe0f
 > 有关模型提供者（Model Providers）的信息和功能，请参阅langchain官网的 [chat model page](https://docs.langchain.com/oss/python/integrations/chat).
 
 #### 初始化模型
@@ -1922,7 +1915,6 @@ for message in response['messages']:
 
 ```
 
-> 2139-fe0f
 > **提示**：
 > 通过刚才的实现可以发现，拼接message列表可以让AI记住会话历史，产生记忆。不过手动拼接Message太麻烦了，后面我们学习如何实现自动的会话记忆功能。
 
@@ -2833,7 +2825,6 @@ get_weather.invoke({"location": "杭州", "include_forecast": True})
 
 ```
 
-> 203c-fe0f
 > **注意**：
 > 在LangChain中，作为工具的函数**有两个保留的参数名**，你的自定义参数不能与之重复！他们是：
 > - **config**：用来传递运行时配置
@@ -3433,7 +3424,6 @@ LangChain提供了自动化的记忆管理方案：
 
 ```
 
-> 1f35e
 > **注意**：
 > 目前我们使用的checkpointer是基于内存的InMemorySaver，LangChain也提供了很多持久化存储的checkpointer，例如：
 > - SqlLiteSaver ：基于sqlite存储
@@ -4358,7 +4348,6 @@ agent = create_agent(
 
 ```
 
-> 203c-fe0f
 > **注意**：
 > - LangGraph会自动托管Agent的记忆，因此代码中**不用自己添加checkpointer！**
 > - LangGraph**自带Restful的API接口**，我们只要定义好Agent就可以，其它不用管
@@ -4676,7 +4665,6 @@ if __name__ == "__main__":
 
 目前，新建的Bucket还是无法访问的，是私有的。为了方便测试，这里我们**暂时**将其设置为**公共读**。
 
-> 1f31f
 > **注意**：
 > - 实际开发中oss中的图片应该设置为**私有**！不可对外暴露！！由额外的CDN服务对外暴露！
 > - 本例中，我们为了方便暂时将bucket设置为公共读，测试完毕后**请及时关闭权限**！
@@ -5251,7 +5239,6 @@ class UserContext:
 
 说明：
 
-> 1f3c6
 > 定义UserContext类就是一个`context_schema` ，作用是给 Context 提供明确的数据结构。`frozen=True` 不是 LangChain 的硬性要求，但能表达“运行内不可修改”的设计意图。
 
 #### 在Tool中使用Context
@@ -5387,7 +5374,6 @@ def my_tool(runtime: ToolRuntime):
 
 ```
 
-> 1f4a1
 > **注意**：
 > - runtime是了LangChain中tool的限定参数，自定义参数不能叫这个名字。
 > - `AgentState`继承自TypedDict，本质是一个`dict`，所以不能用`对象名.属性名`访问，必须用字典方式访问。
@@ -7956,7 +7942,6 @@ Name: get_current_time
 
 Kiwi Travel MCP 将 Kiwi.com 的航班搜索功能直接引入到 AI 对话中。支持单程/往返、灵活日期、多名乘客以及所有舱位等级。
 
-> 1f4a1
 > **注意**：
 > - Kiwi服务是基于http的通信方式，也就是说MCP client通过发送http请求与MCP server交互，在国内访问存在较大网络延迟。
 > - 通常这类外部的MCP服务都是需要收费的，需要申请API key才能使用，而Kiwi是仅有的免费航班搜索服务
@@ -8021,7 +8006,6 @@ for message in response["messages"]:
 
 ```
 
-> 1f370
 > **注意**：由于Kiwi中有地域参数（locale），但Tool描述中没说清楚，中文有两种：zh-cn,zh-tw，需要在系统提示词中说明，否则AI默认会传入zh，导致报错。
 
 结果：
@@ -8128,7 +8112,6 @@ Name: search-flight
 
 ```
 
-> 1f3c6
 > **说明**：Kiwi更擅长搜索国际航班，如果是国内航班更建议大家基于携程官方API开发Tool来实现航班搜索。
 
 另外，有一个替代的国内航班查询MCP服务，地址是：https://mcp.variflight.com/
@@ -8213,7 +8196,6 @@ uv add fastmcp
 - `@mcp.resources` : 返回MCP需要的resources，类似拓展知识库
 - `@mcp.prompt `: 返回MCP预定义的Prompt，预设的提示词
 
-> 1f435
 > **说明**：MCP server端不仅可以提供tool，还可以提供resource、prompt，但通常不太常用，一般只需要提供tool即可。
 
 通常我们只需要定义带有tool的MCP Server就可以了。
@@ -8492,7 +8474,6 @@ Multi Agent，既多智能体协作系统，专门用来处理复杂的任务流
 | [Skills](https://docs.langchain.com/oss/python/langchain/multi-agent/skills) | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
 | [Router](https://docs.langchain.com/oss/python/langchain/multi-agent/router) | ⭐⭐⭐ | ⭐⭐⭐⭐⭐ | - | ⭐⭐⭐ |
 
-> 1f4a1
 > 当然，在实际开发中不局限与这四种模式，事实上我们可以把这些模式任意的混合使用，创造出无限的可能性。
 
 ### 案例
@@ -10014,7 +9995,6 @@ class BaseLoader(ABC):  # noqa: B024
 
 PyPDFLoader顾名思义，是加载PDF文件的加载器，依赖于pypdf，在LangChain的Community社区对其提供了支持。
 
-> 203c-fe0f
 > **注意**：langchain-community不再被langchain官方维护，也不再推荐使用，这里只做演示，不做推荐。
 
 先安装对应依赖：
@@ -10684,7 +10664,6 @@ for chunk in chunks:
 
 ```
 
-> 270d-fe0f
 > **注意**：
 > - 由于`MarkdownHeaderTextSplitter`并未实现`TextSpliter`接口，它与前面的切分器不一样。只有一个`split_text`方法。
 > - `split_text`方法只接收字符串，返回值一定是`list[Document]`。
@@ -10742,7 +10721,6 @@ LangChain支持多种Embedding模型平台，你可以自由选择：
 
 更多LangChain支持的向量模型参考官方文档：https://docs.langchain.com/oss/python/integrations/embeddings
 
-> 1f4cc
 > **注意**：
 > 生产中本地模型通常采用vLLM部署，不过由于vLLM只支持Linux系统，所以我们就不用了，本地暂时用Ollama代替。
 
@@ -10806,7 +10784,6 @@ class Embeddings(ABC):
 
 ollama只是模型服务，关键是你基于ollama部署的模型是什么。
 
-> 1f370
 > **注意：**
 > 使用Ollama之前一定要启动你的Ollama服务！！！
 > 使用Ollama之前一定要启动你的Ollama服务！！！
@@ -10908,7 +10885,6 @@ uv add langchain-community dashscope
 
 ```
 
-> 203c-fe0f
 > **注意**：langchain-community不再被langchain官方维护，也不再推荐使用，这里只做演示，不做推荐。
 
 示例代码：
@@ -17418,7 +17394,6 @@ MySQL中需要定义表结构，Milvus中也需要定义Collection结构。在Mi
 
 比较稀疏向量相似度，就是看关键词的出现位置和权重等是否接近，所以**稀疏向量检索更擅长关键词的精确匹配检索**。例如：地名、人名、医疗词汇等专有名词或者编号。
 
-> 1f389
 > **说明**：
 > 稀疏向量的词条权重有两种获取方式：
 > - **统计式**：`BM25`算法、`TF/IDF`算法等都是基于词频统计的稀疏检索算法，需要的计算资源较少，速度快
@@ -17443,7 +17418,6 @@ MySQL中需要定义表结构，Milvus中也需要定义Collection结构。在Mi
 
 稠密向量和稀疏向量不是替代关系，而是互补关系，实际中经常会同时使用两种检索方式，也就是**混合检索**。
 
-> 1f370
 > **说明**：
 > - 在Milvus中内置了BM25的稀疏向量实现，所以等一会儿我们会直接使用基于BM25的稀疏向量来演示。
 > - 想要了解更多 Milvus 的索引信息，可以参考官方文档：[Index Explained | Milvus Documentation](https://milvus.io/docs/zh/index-explained.md)
@@ -17908,7 +17882,6 @@ create_collection()
 
 ```
 
-> 1f947
 > **说明：**
 > 有关向量字段，我们不是手动把原始文档内容`content`转为稀疏向量，而是配置了Milvus内置的`bm25_function`和`embedding_function`，其关键配置是：
 > - `input_field_names`：输入字段，就是原始文档字段，本例中是`content`
@@ -18032,7 +18005,6 @@ Entity有三种常见操作：
 
 ```
 
-> 1f95b
 > **注意**
 > 如果希望用本地模型生成稠密向量和稀疏向量，就需要手动把文档转向量。例如，用ollama_embeddings生成稠密向量：
 
@@ -18637,7 +18609,6 @@ Milvus支持的外部Reranker模型有很多种，可以是自己部署的，也
 - [DashScope 排名系统](https://milvus.io/docs/zh/dashscope-ranker.md)
 - [Hugging Face 排名器](https://milvus.io/docs/zh/hugging-face-ranker.md)
 
-> 1f305
 > **注意：**
 > DashScope的重排方案仅在Milvus3.0.x的版本才开始才支持，如果是小于这个版本，建议在企业中使用vLLM部署私有模型。
 
@@ -18709,7 +18680,6 @@ def create_cross_encoder_ranker(query: str):
 
 这段代码是通用的代码，将来你的模型提供商会变化，但这段代码基本不变。
 
-> 26bd
 > Milvus中Cross-Encoder这种策略的Function定义是固定代码，变化的仅仅是模型的提供商、模型的名称。核心代码参数是这样的：
 > - `name`：*ranker名词，自定义，但要唯一*
 > - `input_field_names`：*用来存放原始文档的字段*
@@ -18943,7 +18913,6 @@ docs = prepare_docs()
 
 ```
 
-> 1f4cc
 > **注意：**
 > - LangChain写入Milvus的文档如果自定义ID，则ID必须是字符串类型！
 > - 也可以不指定ID，则ID由Milvus生成，为INT64类型
@@ -19075,7 +19044,6 @@ LangChain-Milvus实现了VectorStore接口，所以用法与昨天讲的VectorSt
   - `weighted`：传入`{"weights": [0.4, 0.6]}`
   - `rrf`：传入`{"k": 60}`
 
-> 1f685
 > **注意**：一旦你的Collection设定了稀疏向量，LangChain默认会自动开启**加权混合检索**，必须传入混合检索参数，否则会报错。
 
 ##### 基于权重的混合检索
@@ -19861,7 +19829,6 @@ node_d is running, nodes: ['a', 'b', 'c']
 
 能发现，b和c确实是并行运行，因为`node_b`和`node_c`接收到了相同的State数据。
 
-> 26a1
 > **注意：**
 > - 并行的两个节点会拿到相同的输入State，各自处理，再汇总结果
 > - 如果并行节点同时修改了State的同一个字段，那么这个字段就必须有自定义的Reducer来处理，否则就会出现冲突，会报错！
