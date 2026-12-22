@@ -1,0 +1,1689 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN">
+
+
+<head>
+    <meta charset="utf-8">
+    <meta name="keywords" content="AI Agent 应用开发学习路线, 爱哭的小河豚">
+    <meta name="description" content="
+文章转载自：AI Agent 应用开发学习路线 | 26 年最新零基础到精通一条龙（万人收藏⭐️） - 2026 全栈编程学习路线汇总：AI/Java/Go/前端（保姆级） | 编程导航项目实战教程
+
+开篇介绍AI Agent（人工智能代">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="renderer" content="webkit|ie-stand|ie-comp">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+
+
+    <title>AI Agent 应用开发学习路线 | 爱哭的小河豚</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    
+
+
+    <!-- bg-cover style     -->
+
+
+
+<link rel="stylesheet" type="text/css" href="/libs/awesome/css/all.min.css">
+<link rel="stylesheet" type="text/css" href="/libs/materialize/materialize.min.css">
+<link rel="stylesheet" type="text/css" href="/libs/aos/aos.css">
+<link rel="stylesheet" type="text/css" href="/libs/animate/animate.min.css">
+<link rel="stylesheet" type="text/css" href="/libs/lightGallery/css/lightgallery.min.css">
+<link rel="stylesheet" type="text/css" href="/css/matery.css">
+<link rel="stylesheet" type="text/css" href="/css/my.css">
+<link rel="stylesheet" type="text/css" href="/css/dark.css" media="none" onload="if(media!='all')media='all'">
+
+
+
+
+    <link rel="stylesheet" href="/libs/tocbot/tocbot.css">
+    <link rel="stylesheet" href="/css/post.css">
+
+
+
+
+    
+        <link rel="stylesheet" type="text/css" href="/css/reward.css">
+    
+
+
+
+    <script src="/libs/jquery/jquery-3.6.0.min.js"></script>
+
+<!-- hexo injector head_end start -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.css">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-math@4.0.0/dist/style.css">
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"><link rel="alternate" href="/atom.xml" title="爱哭的小河豚" type="application/atom+xml">
+
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+</head>
+
+
+<body>
+    <header class="navbar-fixed">
+    <nav id="headNav" class="bg-color nav-transparent">
+        <div id="navContainer" class="nav-wrapper container">
+            <div class="brand-logo">
+                <a href="/" class="waves-effect waves-light">
+                    <div>
+                        
+                        <img src="/medias/loading.gif" data-original="/medias/logo.png" class="logo-img" alt="LOGO">
+                        
+                        <span class="logo-span">爱哭的小河豚</span>
+                    </div>
+                </a>
+            </div>
+            
+
+<a href="#" data-target="mobile-nav" class="sidenav-trigger button-collapse"><i class="fas fa-bars"></i></a>
+<ul class="right nav-menu">
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/" class="waves-effect waves-light">
+      
+      <i class="fas fa-home" style="zoom: 0.6;"></i>
+      
+      <span>首页</span>
+    </a>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/tags" class="waves-effect waves-light">
+      
+      <i class="fas fa-tags" style="zoom: 0.6;"></i>
+      
+      <span>标签</span>
+    </a>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/categories" class="waves-effect waves-light">
+      
+      <i class="fas fa-bookmark" style="zoom: 0.6;"></i>
+      
+      <span>分类</span>
+    </a>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/archives" class="waves-effect waves-light">
+      
+      <i class="fas fa-archive" style="zoom: 0.6;"></i>
+      
+      <span>归档</span>
+    </a>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/about" class="waves-effect waves-light">
+      
+      <i class="fas fa-user-circle" style="zoom: 0.6;"></i>
+      
+      <span>关于</span>
+    </a>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/hello-algo" class="waves-effect waves-light">
+      
+      <i class="fas fa-anchor" style="zoom: 0.6;"></i>
+      
+      <span>Hello 算法</span>
+    </a>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/lz-musics" class="waves-effect waves-light">
+      
+      <i class="fas fa-music" style="zoom: 0.6;"></i>
+      
+      <span>Musics</span>
+    </a>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/friends" class="waves-effect waves-light">
+      
+      <i class="fas fa-address-book" style="zoom: 0.6;"></i>
+      
+      <span>友情链接</span>
+    </a>
+    
+  </li>
+  
+  <li>
+    <a href="#searchModal" class="modal-trigger waves-effect waves-light">
+      <i id="searchIcon" class="fas fa-search" title="搜索" style="zoom: 0.85;"></i>
+    </a>
+  </li>
+  <li>
+    <a href="javascript:;" class="waves-effect waves-light" onclick="switchNightMode()" title="深色/浅色模式" >
+      <i id="sum-moon-icon" class="fas fa-sun" style="zoom: 0.85;"></i>
+    </a>
+  </li>
+</ul>
+
+
+<div id="mobile-nav" class="side-nav sidenav">
+
+    <div class="mobile-head bg-color">
+        
+        <img src="/medias/loading.gif" data-original="/medias/logo.png" class="logo-img circle responsive-img">
+        
+        <div class="logo-name">爱哭的小河豚</div>
+        <div class="logo-desc">
+            
+            谁会不喜欢一只爱哭，生气又圆鼓鼓的小河豚呢？
+            
+        </div>
+    </div>
+
+    <ul class="menu-list mobile-menu-list">
+        
+        <li class="m-nav-item">
+	  
+		<a href="/" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-home"></i>
+			
+			首页
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/tags" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-tags"></i>
+			
+			标签
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/categories" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-bookmark"></i>
+			
+			分类
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/archives" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-archive"></i>
+			
+			归档
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/about" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-user-circle"></i>
+			
+			关于
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/hello-algo" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-anchor"></i>
+			
+			Hello 算法
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/lz-musics" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-music"></i>
+			
+			Musics
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/friends" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-address-book"></i>
+			
+			友情链接
+		</a>
+          
+        </li>
+        
+        
+    </ul>
+</div>
+
+
+        </div>
+
+        
+    </nav>
+
+</header>
+
+    
+<script src="/libs/cryptojs/crypto-js.min.js"></script>
+<script>
+    (function() {
+        let pwd = '';
+        if (pwd && pwd.length > 0) {
+            if (pwd !== CryptoJS.SHA256(prompt('请输入访问本文章的密码')).toString(CryptoJS.enc.Hex)) {
+                alert('密码错误，将返回主页！');
+                location.href = '/';
+            }
+        }
+    })();
+</script>
+
+
+
+
+<div class="bg-cover pd-header post-cover" style="background-image: url('/medias/featureimages/14.jpg')">
+    <div class="container" style="right: 0px;left: 0px;">
+        <div class="row">
+            <div class="col s12 m12 l12">
+                <div class="brand">
+                    <h1 class="description center-align post-title">AI Agent 应用开发学习路线</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<main class="post-container content">
+
+    
+    <div class="row">
+    <div id="main-content" class="col s12 m12 l9">
+        <!-- 文章内容详情 -->
+<div id="artDetail">
+    <div class="card">
+        <div class="card-content article-info">
+            <div class="row tag-cate">
+                <div class="col s7">
+                    
+                    <div class="article-tag">
+                        
+                            <a href="/tags/AI-Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/">
+                                <span class="chip bg-color">AI Agent 应用开发学习路线</span>
+                            </a>
+                        
+                    </div>
+                    
+                </div>
+                <div class="col s5 right-align">
+                    
+                    <div class="post-cate">
+                        <i class="fas fa-bookmark fa-fw icon-category"></i>
+                        
+                            <a href="/categories/AI/" class="post-category">
+                                AI
+                            </a>
+                        
+                    </div>
+                    
+                </div>
+            </div>
+
+            <div class="post-info">
+                
+                <div class="post-date info-break-policy">
+                    <i class="far fa-calendar-minus fa-fw"></i>发布日期:&nbsp;&nbsp;
+                    2026-12-21
+                </div>
+                
+
+                
+                <div class="post-date info-break-policy">
+                    <i class="far fa-calendar-check fa-fw"></i>更新日期:&nbsp;&nbsp;
+                    2026-12-21
+                </div>
+                
+
+                
+                <div class="info-break-policy">
+                    <i class="far fa-file-word fa-fw"></i>文章字数:&nbsp;&nbsp;
+                    4.8k
+                </div>
+                
+
+                
+                <div class="info-break-policy">
+                    <i class="far fa-clock fa-fw"></i>阅读时长:&nbsp;&nbsp;
+                    17 分
+                </div>
+                
+
+                
+                    <div id="busuanzi_container_page_pv" class="info-break-policy">
+                        <i class="far fa-eye fa-fw"></i>阅读次数:&nbsp;&nbsp;
+                        <span id="busuanzi_value_page_pv"></span>
+                    </div>
+				
+            </div>
+        </div>
+        <hr class="clearfix">
+
+        
+        <!-- 是否加载使用自带的 prismjs. -->
+        <link rel="stylesheet" href="/libs/prism/prism.min.css">
+        
+
+        
+        <!-- 代码块折行 -->
+        <style type="text/css">
+            code[class*="language-"], pre[class*="language-"] { white-space: pre-wrap !important; }
+        </style>
+        
+
+        <div class="card-content article-card-content">
+            <div id="articleContent">
+                <blockquote>
+<p>文章转载自：<a target="_blank" rel="noopener" href="https://www.codefather.cn/course/1789189862986850306/section/1990748661016997890">AI Agent 应用开发学习路线 | 26 年最新零基础到精通一条龙（万人收藏⭐️） - 2026 全栈编程学习路线汇总：AI/Java/Go/前端（保姆级） | 编程导航项目实战教程</a></p>
+</blockquote>
+<h2 id="开篇介绍"><a href="#开篇介绍" class="headerlink" title="开篇介绍"></a>开篇介绍</h2><p>AI Agent（人工智能代理）是近年最热门的技术方向之一，它代表了人工智能从 “被动回答” 到 “主动执行” 的重大跨越。简单来说，AI Agent 就是能够感知环境、自主决策、执行任务的智能体，它不仅能理解你的需求，还能调用各种工具、规划执行步骤、与其他 Agent 协作，最终完成复杂的任务。从智能客服到代码助手、从自动化运营到智能决策系统，AI Agent 正在重塑各个行业的工作方式。</p>
+<p>AI Agent 是基于大语言模型（LLM）构建的智能应用系统，它具备感知、推理、决策和执行的能力。和传统的聊天机器人不同，AI Agent 能够主动调用工具（如搜索引擎、数据库、API）、制定计划、记忆上下文、自我反思和迭代优化。它就像一个智能助手，不仅能回答问题，还能帮你完成实际的工作任务。</p>
+<img src="/medias/loading.gif" data-original="/2026/12/21/ai-agent-ying-yong-kai-fa-xue-xi-lu-xian/ai-agent-01-聊天机器人和Agent对比.png" alt="聊天机器人和 AI Agent 的对比：聊天机器人只会回答，Agent 会调用搜索、数据库和 API 等工具主动完成任务" width="620">
+
+<p><strong>为什么要学 AI Agent 开发？</strong></p>
+<p>首先，AI Agent 是 AI 应用的下一个里程碑。掌握 Agent 开发技术，意味着你能够开发出真正实用的 AI 应用，而不仅仅是一个简单的对话系统。</p>
+<p>其次，市场需求巨大。从企业智能助手到个人效率工具，从自动化流程到智能决策系统，各行各业都需要 AI Agent 技术。</p>
+<p>从招聘市场来看，AI Agent 开发工程师的年薪普遍在 30-80 万，优秀的人才更是供不应求。</p>
+<p>而且 AI Agent 技术栈相对友好，有 Python 基础或 Java 基础，以及有 AI 基础知识的开发者可以快速上手。</p>
+<p>想要快速掌握 AI Agent 开发，<strong>强烈建议学习鱼皮的 AI 项目教程</strong>！</p>
+<p>鱼皮的 <a target="_blank" rel="noopener" href="https://www.codefather.cn/course/1915010091721236482">AI 超级智能体项目</a> 和 <a target="_blank" rel="noopener" href="https://www.codefather.cn/course/1948291549923344386">AI 零代码应用生成平台</a> 都深度实战了 AI Agent 技术，从工具调用到 AI 智能体开发，从 RAG 知识库到 LangGraph4j 工作流编排，涵盖了 AI Agent 开发的核心技术。</p>
+<h3 id="就业方向"><a href="#就业方向" class="headerlink" title="就业方向"></a>就业方向</h3><p>学习 AI Agent 开发可以从事多个方向的工作：</p>
+<ol>
+<li>AI Agent 开发工程师：负责开发和优化 AI Agent 应用，包括 Agent 架构设计、工具集成、Prompt 优化等工作。</li>
+<li>AI 应用工程师：基于 Agent 技术开发各类 AI 应用，如智能客服、代码助手、数据分析工具等。</li>
+<li>AI 产品经理：负责 AI Agent 产品的规划和设计，需要深入理解 Agent 技术的能力和限制。</li>
+<li>AI 架构师：负责企业级 AI Agent 系统的架构设计，包括多 Agent 协作、工具编排、安全控制等。</li>
+<li>AI 技术专家：深入研究 Agent 技术的前沿方向，如自主学习、多模态 Agent、具身智能等。</li>
+</ol>
+<p>如果你学完想冲 Agent 开发岗，可以扫描海报上的二维码添加导师微信，免费评估你的转型可行性，也可以先了解一下我们的 <a target="_blank" rel="noopener" href="https://lishuda.yuque.com/org-wiki-lishuda-tk7srf/qr2x3r/ggiuaa292vr9k80u">AI 大模型全栈开发训练营</a>。</p>
+<h3 id="学习路线图"><a href="#学习路线图" class="headerlink" title="学习路线图"></a>学习路线图</h3><img src="/medias/loading.gif" data-original="/2026/12/21/ai-agent-ying-yong-kai-fa-xue-xi-lu-xian/ai-agent-application-development-roadmap-e032216e.png" alt="AI Agent 应用开发学习路线思维导图" width="640">
+
+
+
+<h2 id="阶段-1：AI-大模型基础（10-20-天，仅供参考）"><a href="#阶段-1：AI-大模型基础（10-20-天，仅供参考）" class="headerlink" title="阶段 1：AI 大模型基础（10-20 天，仅供参考）"></a>阶段 1：AI 大模型基础（10-20 天，仅供参考）</h2><h3 id="学习目标"><a href="#学习目标" class="headerlink" title="学习目标"></a>学习目标</h3><p>了解 AI 大模型的基本概念和使用方法，为 Agent 开发打下基础。</p>
+<h3 id="知识点"><a href="#知识点" class="headerlink" title="知识点"></a>知识点</h3><p><strong>大模型基础概念【必学】：</strong></p>
+<ul>
+<li>什么是大语言模型（LLM）</li>
+<li>Transformer 架构</li>
+<li>主流大模型（GPT、Claude、Gemini、DeepSeek、通义千问等）</li>
+<li>Token 和上下文窗口</li>
+<li>模型能力和局限性</li>
+</ul>
+<p><strong>Prompt Engineering【必学】：</strong></p>
+<ul>
+<li>Prompt 基础</li>
+<li>Few-shot Learning</li>
+<li>Chain of Thought（思维链）</li>
+<li>角色扮演</li>
+<li>Prompt 优化技巧</li>
+</ul>
+<p><strong>API 调用【必学】：</strong></p>
+<ul>
+<li>OpenAI API</li>
+<li>国产大模型 API（DeepSeek、通义千问、Kimi、智谱 GLM 等）</li>
+<li>API 参数（temperature、top_p、max_tokens）</li>
+<li>流式输出</li>
+<li>错误处理</li>
+</ul>
+<h3 id="学习重点"><a href="#学习重点" class="headerlink" title="学习重点"></a>学习重点</h3><p>1）如果你完全不了解 AI 大模型，关于 AI 大模型应用开发的详细学习，可以查看 <a target="_blank" rel="noopener" href="https://www.codefather.cn/course/1789189862986850306/section/1912024009574629377">AI 大模型应用开发学习路线</a>。这个阶段只是快速入门，不需要深入学习，重点是理解大模型的基本原理和使用方法。</p>
+<p>2）Prompt Engineering 是使用大模型的基础技能，也是 Agent 开发的核心技能之一。关于 Prompt Engineering 提示词工程的详细学习，可以查看 <a target="_blank" rel="noopener" href="https://www.codefather.cn/course/1789189862986850306/section/1990748694684676098">Prompt Engineering 提示词工程学习路线</a>。要多练习编写 Prompt，理解如何通过 Prompt 引导模型完成特定任务。建议使用 ChatGPT 或国产大模型的网页版练习。</p>
+<p>3）API 调用是 Agent 开发的基本操作。要熟悉主流大模型的 API 接口，能够使用 Python 调用 API 生成文本。建议申请 OpenAI API 或国产大模型的 API key，动手实践。</p>
+<p>4）不要在这个阶段花费太长时间。Agent 开发不需要深入了解模型训练和微调，主要是应用层面的开发。掌握基础概念和 API 调用即可。</p>
+<h3 id="学习资源"><a href="#学习资源" class="headerlink" title="学习资源"></a>学习资源</h3><ul>
+<li>⭐ <a target="_blank" rel="noopener" href="https://www.codefather.cn/course/1789189862986850306/section/1912024009574629377">AI 大模型应用开发学习路线</a>：完整的 AI 学习路线</li>
+<li>⭐ <a target="_blank" rel="noopener" href="https://ai.codefather.cn/">AI 导航</a>：鱼皮出品，AI 工具和资源大全</li>
+<li><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1h1VbzHER2">黑马 Python+AI 大模型零基础到项目实战</a>：比较新的视频教程</li>
+<li><a target="_blank" rel="noopener" href="https://platform.openai.com/docs/api-reference">OpenAI API 文档</a>：官方文档</li>
+<li><a target="_blank" rel="noopener" href="https://bailian.console.aliyun.com/">阿里云百炼</a>：国产大模型平台</li>
+</ul>
+<h2 id="阶段-2：Agent-基础概念（10-25-天，仅供参考）"><a href="#阶段-2：Agent-基础概念（10-25-天，仅供参考）" class="headerlink" title="阶段 2：Agent 基础概念（10-25 天，仅供参考）"></a>阶段 2：Agent 基础概念（10-25 天，仅供参考）</h2><h3 id="学习目标-1"><a href="#学习目标-1" class="headerlink" title="学习目标"></a>学习目标</h3><p>理解 AI Agent 的核心概念和工作原理，掌握 Agent 的基本架构。</p>
+<h3 id="知识点-1"><a href="#知识点-1" class="headerlink" title="知识点"></a>知识点</h3><p><strong>Agent 核心概念【必学】：</strong></p>
+<ul>
+<li>什么是 AI Agent</li>
+<li>Agent 的核心能力<ul>
+<li>感知（Perception）</li>
+<li>推理（Reasoning）</li>
+<li>决策（Decision Making）</li>
+<li>执行（Action）</li>
+</ul>
+</li>
+<li>Agent 和 LLM 的区别</li>
+<li>Agent 的应用场景</li>
+</ul>
+<p><strong>Agent 架构模式【必学】：</strong></p>
+<ul>
+<li>ReAct（Reasoning and Acting）</li>
+<li>Plan and Execute</li>
+<li>Reflection（反思）</li>
+<li>Multi-Agent（多 Agent 协作）</li>
+</ul>
+<p><strong>工具调用（Tool Calling）【必学】：</strong></p>
+<ul>
+<li>Function Calling 的原理</li>
+<li>工具定义和描述</li>
+<li>工具参数解析</li>
+<li>工具执行和结果返回</li>
+</ul>
+<p><strong>记忆系统（Memory）【必学】：</strong></p>
+<ul>
+<li>短期记忆（对话历史）</li>
+<li>长期记忆（向量数据库）</li>
+<li>记忆检索和更新</li>
+</ul>
+<h3 id="学习建议"><a href="#学习建议" class="headerlink" title="学习建议"></a>学习建议</h3><p>1）Agent 的核心是让 LLM 能够 <strong>使用工具</strong>。要深入理解 Tool Calling 的原理：通过 Function Calling 让模型生成结构化的工具调用请求，然后执行工具并将结果返回给模型。这个循环是 Agent 的基础。</p>
+<p>我画了一张图帮你理解工具调用的过程。要特别注意，模型只负责决定调用哪个工具、传什么参数，真正执行工具的是你写的代码，模型拿到工具返回的结果后，再生成最终的回答。</p>
+<img src="/medias/loading.gif" data-original="/2026/12/21/ai-agent-ying-yong-kai-fa-xue-xi-lu-xian/ai-agent-02-工具调用流程.png" alt="工具调用的完整流程：用户提问后，大模型生成工具调用请求，由代码执行工具并返回结果，大模型再生成最终回答" width="620">
+
+<p>2）ReAct 是最经典的 Agent 架构模式，理解 ReAct 对理解 Agent 至关重要。</p>
+<p>ReAct 的核心思想是先推理（Thought），再行动（Action），然后观察行动的结果（Observation），接着继续推理，如此形成一个循环。建议阅读 ReAct 相关文章并实现一个简单的 ReAct Agent。</p>
+<img src="/medias/loading.gif" data-original="AI Agent 应用开发学习路线/https_substack-post-media.s3.amazonaws.com_public_images_06f2cf46-df40-48f9-a798-931222b0f70a_590x592.jpeg" alt="" width="420">
+
+<p>3）记忆系统让 Agent 能够记住历史对话和知识。短期记忆一般是对话历史，长期记忆需要使用向量数据库（如 Chroma、Pinecone）存储。理解如何设计记忆系统，如何检索相关记忆，对开发实用的 Agent 非常重要。</p>
+<img src="/medias/loading.gif" data-original="/2026/12/21/ai-agent-ying-yong-kai-fa-xue-xi-lu-xian/ai-agent-03-Agent记忆系统.png" alt="Agent 的记忆系统：短期记忆保存对话历史，长期记忆存放在向量数据库中，由 Agent 写入和检索" width="620">
+
+<p>4）建议动手实现一个最简单的 Agent：能够调用天气查询工具的 Agent。通过实践理解 Agent 的工作流程，比单纯看理论要有效得多。</p>
+<h3 id="学习资源-1"><a href="#学习资源-1" class="headerlink" title="学习资源"></a>学习资源</h3><ul>
+<li>⭐ <a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1yjz5BLEoY">黑马程序员大模型 RAG 和 Agent 智能体项目实战</a>：播放量近 400 万，基于 LangChain 从提示词讲到完整的智能体项目</li>
+<li>⭐ <a target="_blank" rel="noopener" href="https://github.com/datawhalechina/hello-agents">Datawhale Hello-Agents</a>：从零构建智能体的开源教程，覆盖经典范式、上下文工程、MCP 和多智能体</li>
+<li><a target="_blank" rel="noopener" href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic：Building effective agents</a>：Agent 设计模式的经典文章，讲清楚了工作流和 Agent 的区别</li>
+</ul>
+<h2 id="阶段-3：Agent-开发实战（20-40-天，仅供参考）"><a href="#阶段-3：Agent-开发实战（20-40-天，仅供参考）" class="headerlink" title="阶段 3：Agent 开发实战（20-40 天，仅供参考）"></a>阶段 3：Agent 开发实战（20-40 天，仅供参考）</h2><p>在掌握了 Agent 基础概念后，这个阶段将通过实际开发来巩固技能。你将学习使用主流 Agent 框架开发具备多种能力的智能代理应用。</p>
+<h3 id="学习目标-2"><a href="#学习目标-2" class="headerlink" title="学习目标"></a>学习目标</h3><p>掌握 Agent 开发的实际技能，能够开发功能完整的 Agent 应用。</p>
+<h3 id="知识点-2"><a href="#知识点-2" class="headerlink" title="知识点"></a>知识点</h3><p><strong>Agent 开发框架【必学】：</strong></p>
+<ul>
+<li>LangChain：用 <code>create_agent</code> 快速创建 Agent，通过中间件定制行为</li>
+<li>LangGraph：用状态图编排复杂的 Agent 工作流，支持持久化和人工介入</li>
+<li>厂商官方框架：OpenAI Agents SDK、Claude Agent SDK、Google ADK 等</li>
+<li>Java 方向：Spring AI Alibaba、LangChain4j</li>
+</ul>
+<p><strong>工具集成【必学】：</strong></p>
+<ul>
+<li>搜索工具（Google、Bing）</li>
+<li>数据库工具（SQL 查询）</li>
+<li>文件操作工具</li>
+<li>API 调用工具</li>
+<li>自定义工具开发</li>
+<li>MCP 协议：用统一的方式接入外部工具和数据源</li>
+</ul>
+<p><strong>Prompt 优化【必学】：</strong></p>
+<ul>
+<li>System Prompt 设计</li>
+<li>Few-shot Examples</li>
+<li>输出格式控制</li>
+<li>错误处理 Prompt</li>
+</ul>
+<p><strong>RAG 增强【必学】：</strong></p>
+<ul>
+<li>文档加载和分割</li>
+<li>向量化和存储</li>
+<li>检索策略</li>
+<li>RAG + Agent 结合</li>
+</ul>
+<p><strong>Agent 调试【必学】：</strong></p>
+<ul>
+<li>日志记录</li>
+<li>中间步骤可视化</li>
+<li>错误分析</li>
+<li>性能优化</li>
+</ul>
+<h3 id="学习建议-1"><a href="#学习建议-1" class="headerlink" title="学习建议"></a>学习建议</h3><p>1）LangChain 是使用最广泛的 Agent 开发框架之一。从 1.x 版本开始，创建 Agent 统一使用 <code>create_agent</code> 函数，再通过中间件（Middleware）定制对话摘要、人工审批、调用次数限制等行为。网上很多老教程还在使用 AgentExecutor、initialize_agent 等旧写法，这些写法已经被废弃了，学习时要以官方文档为准。</p>
+<p>2）LangGraph 是 LangChain 团队推出的 Agent 编排框架，LangChain 的 <code>create_agent</code> 底层就运行在 LangGraph 之上。LangGraph 使用图（Graph）的方式定义 Agent 的执行流程，更加灵活和可控。对于复杂的 Agent 应用，建议使用 LangGraph。</p>
+<p>LangGraph 的官方文档写得很清楚，左侧目录列出了持久化（Persistence）、检查点（Checkpointers）、中断（Interrupts）、记忆（Memory）、子图（Subgraphs）等核心能力，可以按照这个顺序逐个学习。</p>
+<img src="/medias/loading.gif" data-original="/2026/12/21/ai-agent-ying-yong-kai-fa-xue-xi-lu-xian/ai-agent-04-LangGraph文档.png" alt="LangGraph 官方文档首页，左侧目录列出了 Persistence、Checkpointers、Interrupts、Memory 等核心能力" width="620">
+
+<p>3）工具集成是 Agent 的核心功能。要学会如何定义工具、如何让模型正确调用工具、如何处理工具执行结果。建议从简单的工具开始（如计算器、天气查询），逐步实现更复杂的工具（如数据库查询、文件操作）。</p>
+<p>4）RAG（Retrieval-Augmented Generation）可以让 Agent 访问外部知识库，极大扩展了 Agent 的能力。结合 RAG 的 Agent 可以回答特定领域的问题，执行需要专业知识的任务。建议学习如何构建 RAG 系统，如何将 RAG 跟 Agent 结合。</p>
+<p>5）Agent 调试是开发过程中的重要环节。Agent 的执行过程一般比较复杂，需要查看中间步骤才能发现问题。建议使用 LangSmith 等工具调试和监控 Agent。</p>
+<h3 id="经典面试题"><a href="#经典面试题" class="headerlink" title="经典面试题"></a>经典面试题</h3><ol>
+<li>什么是 AI Agent？Agent 和 LLM 有什么区别？</li>
+<li>ReAct 架构的工作原理是什么？</li>
+<li>如何实现 Agent 的工具调用？</li>
+<li>Agent 的记忆系统如何设计？</li>
+<li>如何优化 Agent 的性能和准确性？</li>
+</ol>
+<h3 id="学习资源-2"><a href="#学习资源-2" class="headerlink" title="学习资源"></a>学习资源</h3><ul>
+<li>⭐ <a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV178w1z7EHQ">黑马程序员 LangChain + LangGraph 开发实战</a>：播放量 200 多万，从 Agent 开发讲到 LangSmith 的监控、调试和评估</li>
+<li><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1rv7A6oEeP">尚硅谷 LangChain 教程</a>：基于 LangChain 1.x 新版本讲解，包含 Agent 智能体和 RAG 项目实战</li>
+<li><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1z3NY66EY1">尚硅谷 LangGraph 教程</a>：讲解状态图、持久化和多智能体，适合学完 LangChain 后深入</li>
+<li><a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langchain/overview">LangChain 官方文档</a>：LangChain 和 LangGraph 的权威文档，网上很多教程还停留在旧版本，以官方文档为准</li>
+</ul>
+<h2 id="阶段-4：多-Agent-系统（15-35-天，仅供参考）"><a href="#阶段-4：多-Agent-系统（15-35-天，仅供参考）" class="headerlink" title="阶段 4：多 Agent 系统（15-35 天，仅供参考）"></a>阶段 4：多 Agent 系统（15-35 天，仅供参考）</h2><p>多 Agent 系统是 Agent 技术的高级应用。通过多个 Agent 协作，可以完成更复杂的任务。比如软件开发 Agent 系统，可以由产品经理 Agent、架构师 Agent、程序员 Agent、测试 Agent 等协作完成软件开发。</p>
+<img src="/medias/loading.gif" data-original="/2026/12/21/ai-agent-ying-yong-kai-fa-xue-xi-lu-xian/ml-17975-image001.jpg" alt="" width="420">
+
+
+
+<h3 id="学习目标-3"><a href="#学习目标-3" class="headerlink" title="学习目标"></a>学习目标</h3><p>掌握多 Agent 协作系统的设计和实现，能够构建复杂的 Agent 应用。</p>
+<h3 id="知识点-3"><a href="#知识点-3" class="headerlink" title="知识点"></a>知识点</h3><p><strong>多 Agent 架构【必学】：</strong></p>
+<ul>
+<li>多 Agent 协作模式</li>
+<li>Agent 通信机制</li>
+<li>任务分配和协调</li>
+<li>Agent 角色设计</li>
+</ul>
+<p><strong>MetaGPT 框架【可不学】：</strong></p>
+<ul>
+<li>MetaGPT 架构</li>
+<li>软件开发 Agent</li>
+<li>多角色协作</li>
+<li>工作流编排</li>
+</ul>
+<p><strong>Microsoft Agent Framework（AutoGen 的继任者）【建议学】：</strong></p>
+<ul>
+<li>框架架构</li>
+<li>对话式 Agent</li>
+<li>群聊和任务移交模式</li>
+<li>基于图的多 Agent 工作流</li>
+</ul>
+<p><strong>Agent 编排【必学】：</strong></p>
+<ul>
+<li>工作流设计</li>
+<li>条件分支</li>
+<li>循环和迭代</li>
+<li>错误处理和重试</li>
+</ul>
+<h3 id="学习建议-2"><a href="#学习建议-2" class="headerlink" title="学习建议"></a>学习建议</h3><p>1）MetaGPT 是多 Agent 系统的早期代表作，它模拟了软件公司的工作流程，通过产品经理、架构师、程序员等多个角色 Agent 的协作完成软件开发。实际项目中用它的不多，但它的角色分工思路很值得参考，有兴趣的话可以读一读它的论文和源码。</p>
+<p>2）AutoGen 是微软开源的多 Agent 框架，开创了对话式 Agent 协作和群聊等经典模式。不过 AutoGen 已经进入维护模式，不再增加新功能，它的能力和 Semantic Kernel 一起合并到了 Microsoft Agent Framework 中。建议直接学习 Microsoft Agent Framework，AutoGen 的源码和论文可以作为理解多 Agent 设计思路的参考。</p>
+<p>3）Agent 编排是多 Agent 系统的关键。要设计好 Agent 之间的协作流程，明确每个 Agent 的职责，设计好通信机制。LangGraph 提供了强大的编排能力，建议使用 LangGraph 构建复杂的多 Agent 系统。</p>
+<h3 id="学习资源-3"><a href="#学习资源-3" class="headerlink" title="学习资源"></a>学习资源</h3><ul>
+<li>⭐ <a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1z3NY66EY1">尚硅谷 LangGraph 教程</a>：讲解状态图、持久化和多智能体协作</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/FoundationAgents/MetaGPT">MetaGPT GitHub</a>：模拟软件公司分工的开源多 Agent 框架</li>
+<li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/zh-cn/agent-framework/overview/agent-framework-overview">Microsoft Agent Framework 官方文档</a>：微软多 Agent 框架，AutoGen 和 Semantic Kernel 的继任者</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/crewAIInc/crewAI">CrewAI</a>：按角色和任务组织多 Agent 协作的热门开源框架</li>
+</ul>
+<h2 id="阶段-5：Agent-优化和部署（10-30-天，仅供参考）"><a href="#阶段-5：Agent-优化和部署（10-30-天，仅供参考）" class="headerlink" title="阶段 5：Agent 优化和部署（10-30 天，仅供参考）"></a>阶段 5：Agent 优化和部署（10-30 天，仅供参考）</h2><p>Agent 优化和部署是提升应用性能和稳定性的重要环节，包括性能调优、成本优化以及生产环境部署等内容。</p>
+<h3 id="学习目标-4"><a href="#学习目标-4" class="headerlink" title="学习目标"></a>学习目标</h3><p>掌握 Agent 的优化技巧和部署方法，能够开发生产级的 Agent 应用。</p>
+<h3 id="知识点-4"><a href="#知识点-4" class="headerlink" title="知识点"></a>知识点</h3><p><strong>性能优化【必学】：</strong></p>
+<ul>
+<li>Prompt 优化</li>
+<li>缓存策略</li>
+<li>并行执行</li>
+<li>流式输出</li>
+<li>成本控制</li>
+</ul>
+<p><strong>安全和可控性【必学】：</strong></p>
+<ul>
+<li>输入过滤</li>
+<li>输出审查</li>
+<li>权限控制</li>
+<li>敏感信息保护</li>
+<li>Agent 行为约束</li>
+</ul>
+<p><strong>监控和调试【必学】：</strong></p>
+<ul>
+<li>LangSmith</li>
+<li>日志分析</li>
+<li>性能监控</li>
+<li>错误追踪</li>
+<li>A/B 测试</li>
+</ul>
+<p><strong>部署方案【必学】：</strong></p>
+<ul>
+<li>API 服务部署</li>
+<li>Web 应用部署</li>
+<li>消息队列集成</li>
+<li>微信/钉钉集成</li>
+</ul>
+<h3 id="学习建议-3"><a href="#学习建议-3" class="headerlink" title="学习建议"></a>学习建议</h3><p>1）性能优化对生产环境的 Agent 至关重要。要关注响应时间、成本、准确率等指标。常见的优化方法包括：优化 Prompt 减少 Token 消耗、使用缓存避免重复调用、并行执行提高效率等。</p>
+<p>2）安全性是 Agent 应用必须考虑的问题。Agent 可能会执行危险操作（如删除文件、调用付费 API），必须有严格的权限控制。要过滤用户的输入、约束 Agent 的行为、审查模型的输出。</p>
+<p>3）LangSmith 是 LangChain 官方的监控和调试工具，强烈建议使用。LangSmith 可以记录 Agent 的每一步执行过程，帮助你分析问题、优化性能。对于生产环境的 Agent，监控和日志是必不可少的。</p>
+<p>4）Agent 的部署方式有多种：可以部署为 API 服务供其他应用调用，可以开发 Web 界面供用户使用，可以集成到微信、钉钉等平台。要根据实际需求选择合适的部署方式。</p>
+<h3 id="学习资源-4"><a href="#学习资源-4" class="headerlink" title="学习资源"></a>学习资源</h3><ul>
+<li><a target="_blank" rel="noopener" href="https://docs.langchain.com/langsmith/home">LangSmith 文档</a>：LangChain 官方的调试、评测和监控平台</li>
+<li><a target="_blank" rel="noopener" href="https://langfuse.com/docs">Langfuse 官方文档</a>：开源的大模型可观测性平台，支持自部署</li>
+<li><a target="_blank" rel="noopener" href="https://genai.owasp.org/llm-top-10/">OWASP 大模型应用十大安全风险</a>：AI 应用安全的权威参考，帮你识别提示词注入、越权调用等风险</li>
+</ul>
+<h2 id="阶段-6：项目实战（20-50-天，仅供参考）"><a href="#阶段-6：项目实战（20-50-天，仅供参考）" class="headerlink" title="阶段 6：项目实战（20-50 天，仅供参考）"></a>阶段 6：项目实战（20-50 天，仅供参考）</h2><h3 id="学习目标-5"><a href="#学习目标-5" class="headerlink" title="学习目标"></a>学习目标</h3><p>通过完整的项目实践，综合运用所学知识，积累 Agent 开发经验。</p>
+<h3 id="学习建议-4"><a href="#学习建议-4" class="headerlink" title="学习建议"></a>学习建议</h3><p>1）开发一个完整的 Agent 应用。可以选择以下方向：智能客服 Agent（处理用户咨询，查询订单，提供帮助）、代码助手 Agent（生成代码，解释代码，修复 bug）、数据分析 Agent（查询数据库，生成图表，撰写报告）、内容创作 Agent（搜索资料，生成文章，优化内容）、个人助理 Agent（管理日程，发送邮件，提醒事项）。</p>
+<p>2）项目要包含完整的功能：用户交互界面、多个工具集成、记忆系统、错误处理、日志监控。不要追求复杂度，重点是把一个场景做深做透。</p>
+<p>3）关注用户体验。Agent 的响应速度、准确性、易用性都很重要。要收集用户反馈，不断优化 Prompt 和工具，提升 Agent 的能力。</p>
+<p>4）建议将项目开源或写成技术博客。这不仅能帮助别人，也能作为你的作品展示给面试官。在简历上能展示一个完整的 Agent 项目，会大大提升你的竞争力。</p>
+<p>5）可以参考鱼皮的 AI 项目教程，学习如何开发高质量的 AI 应用。鱼皮的 <a target="_blank" rel="noopener" href="https://www.codefather.cn/post/1797431216467001345">项目实战教程</a> 提供了很多实用的开发经验和技巧。</p>
+<h3 id="项目推荐"><a href="#项目推荐" class="headerlink" title="项目推荐"></a>项目推荐</h3><p><strong>鱼皮原创 Spring AI 技术栈项目：</strong></p>
+<ul>
+<li>⭐ <a target="_blank" rel="noopener" href="https://www.codefather.cn/course/1915010091721236482">AI 超级智能体项目</a>：Spring Boot 3 + Spring AI，实战 AI 恋爱大师 + 拥有自主规划能力的超级智能体，涵盖 RAG、Tool Calling、MCP、AI 智能体等核心技术</li>
+<li>⭐ <a target="_blank" rel="noopener" href="https://www.codefather.cn/course/2031299079576838146">AI 爆款文章创作器</a>：Spring Boot 3 + Spring AI Alibaba，5 个智能体协作完成从标题、大纲、正文到配图的创作流程，实战多智能体编排、StateGraph 工作流和人机协作（Human in the loop）</li>
+</ul>
+<p><strong>鱼皮原创 Python 技术栈项目：</strong></p>
+<ul>
+<li>⭐ <a target="_blank" rel="noopener" href="https://www.codefather.cn/course/2099386518517915649">全能 AI 修图智能体</a>：FastAPI + LangGraph + React，用自然语言描述修图需求，Agent 自动拆解成多步计划并调用 21 个编辑工具完成修图，实战智能体状态图、统一工具注册和人机协作</li>
+<li><a target="_blank" rel="noopener" href="https://www.codefather.cn/course/2091823677833220098">AI 智能 PPT 生成器</a>：FastAPI + LangChain + LangGraph + React，实战结构化输出、LangGraph 自纠错工作流、异步任务编排和 SSE 实时进度推送</li>
+</ul>
+<p><strong>鱼皮原创 LangChain4j 技术栈项目：</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.codefather.cn/course/1948291549923344386">AI 零代码应用生成平台</a>：LangChain4j + LangGraph4j，实战 AI 智能体、工作流编排，微服务架构</li>
+<li><a target="_blank" rel="noopener" href="https://www.codefather.cn/course/1826803928691945473">智能面试刷题平台</a>：LangChain4j，实战 AI 面试官、题目推荐、AI 评分</li>
+<li><a target="_blank" rel="noopener" href="https://www.codefather.cn/course/1790274408835506178">AI 答题应用平台</a>：LangChain4j，实战 AI 应用开发、SSE 实时推送、RxJava 响应式编程</li>
+<li><a target="_blank" rel="noopener" href="https://www.codefather.cn/course/1790980531403927553">智能 BI 项目</a>：LangChain4j + AI 图表生成，实战异步化 + 线程池 + RabbitMQ</li>
+</ul>
+<p><strong>其他项目方向：</strong></p>
+<ul>
+<li>智能客服 Agent</li>
+<li>代码生成和审查 Agent</li>
+<li>SQL 查询助手 Agent</li>
+<li>文档问答 Agent</li>
+<li>自动化运营 Agent</li>
+</ul>
+<h3 id="学习资源-5"><a href="#学习资源-5" class="headerlink" title="学习资源"></a>学习资源</h3><ul>
+<li>⭐ <a target="_blank" rel="noopener" href="https://www.codefather.cn/post/1797431216467001345">鱼皮的 AI 项目教程合集</a>：原创项目实战</li>
+</ul>
+
+                
+            </div>
+            <hr/>
+
+            
+
+    <div class="reprint" id="reprint-statement">
+        
+            <div class="reprint__author">
+                <span class="reprint-meta" style="font-weight: bold;">
+                    <i class="fas fa-user">
+                        文章作者:
+                    </i>
+                </span>
+                <span class="reprint-info">
+                    <a href="/about" rel="external nofollow noreferrer">L ZHEN</a>
+                </span>
+            </div>
+            <div class="reprint__type">
+                <span class="reprint-meta" style="font-weight: bold;">
+                    <i class="fas fa-link">
+                        文章链接:
+                    </i>
+                </span>
+                <span class="reprint-info">
+                    <a href="http://fahaxikilz.github.io/2026/12/21/ai-agent-ying-yong-kai-fa-xue-xi-lu-xian/">http://fahaxikilz.github.io/2026/12/21/ai-agent-ying-yong-kai-fa-xue-xi-lu-xian/</a>
+                </span>
+            </div>
+            <div class="reprint__notice">
+                <span class="reprint-meta" style="font-weight: bold;">
+                    <i class="fas fa-copyright">
+                        版权声明:
+                    </i>
+                </span>
+                <span class="reprint-info">
+                    本博客所有文章除特別声明外，均采用
+                    <a href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="external nofollow noreferrer" target="_blank">CC BY 4.0</a>
+                    许可协议。转载请注明来源
+                    <a href="/about" target="_blank">L ZHEN</a>
+                    !
+                </span>
+            </div>
+        
+    </div>
+
+    <script async defer>
+      document.addEventListener("copy", function (e) {
+        let toastHTML = '<span>复制成功，请遵循本文的转载规则</span><button class="btn-flat toast-action" onclick="navToReprintStatement()" style="font-size: smaller">查看</a>';
+        M.toast({html: toastHTML})
+      });
+
+      function navToReprintStatement() {
+        $("html, body").animate({scrollTop: $("#reprint-statement").offset().top - 80}, 800);
+      }
+    </script>
+
+
+
+            <div class="tag_share" style="display: block;">
+                <div class="post-meta__tag-list" style="display: inline-block;">
+                    
+                        <div class="article-tag">
+                            
+                                <a href="/tags/AI-Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/">
+                                    <span class="chip bg-color">AI Agent 应用开发学习路线</span>
+                                </a>
+                            
+                        </div>
+                    
+                </div>
+                <div class="post_share" style="zoom: 80%; width: fit-content; display: inline-block; float: right; margin: -0.15rem 0;">
+                    <link rel="stylesheet" type="text/css" href="/libs/share/css/share.min.css">
+<div id="article-share">
+
+    
+    <div class="social-share" data-sites="twitter,facebook,google,qq,qzone,wechat,weibo,douban,linkedin" data-wechat-qrcode-helper="<p>微信扫一扫即可分享！</p>"></div>
+    <script src="/libs/share/js/social-share.min.js"></script>
+    
+
+    
+
+</div>
+
+                </div>
+            </div>
+            
+                <div id="reward">
+    <a href="#rewardModal" class="reward-link modal-trigger btn-floating btn-medium waves-effect waves-light red">赏</a>
+
+    <!-- Modal Structure -->
+    <div id="rewardModal" class="modal">
+        <div class="modal-content">
+            <a class="close modal-close"><i class="fas fa-times"></i></a>
+            <h4 class="reward-title">你的赏识是我前进的动力</h4>
+            <div class="reward-content">
+                <div class="reward-tabs">
+                    <ul class="tabs row">
+                        <li class="tab col s6 alipay-tab waves-effect waves-light"><a href="#alipay">支付宝</a></li>
+                        <li class="tab col s6 wechat-tab waves-effect waves-light"><a href="#wechat">微 信</a></li>
+                    </ul>
+                    <div id="alipay">
+                        <img src="/medias/loading.gif" data-original="/medias/reward/alipay.jpg" class="reward-img" alt="支付宝打赏二维码">
+                    </div>
+                    <div id="wechat">
+                        <img src="/medias/loading.gif" data-original="/medias/reward/wechat.jpg" class="reward-img" alt="微信打赏二维码">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        $('.tabs').tabs();
+    });
+</script>
+
+            
+        </div>
+    </div>
+
+    
+
+    
+
+    
+
+    
+
+    
+        <style>
+    .valine-card {
+        margin: 1.5rem auto;
+    }
+
+    .valine-card .card-content {
+        padding: 20px 20px 5px 20px;
+    }
+
+    #vcomments textarea {
+        box-sizing: border-box;
+        background: url("/medias/comment_bg.png") 100% 100% no-repeat;
+    }
+
+    #vcomments p {
+        margin: 2px 2px 10px;
+        font-size: 1.05rem;
+        line-height: 1.78rem;
+    }
+
+    #vcomments blockquote p {
+        text-indent: 0.2rem;
+    }
+
+    #vcomments a {
+        padding: 0 2px;
+        color: #4cbf30;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    #vcomments img {
+        max-width: 100%;
+        height: auto;
+        cursor: pointer;
+    }
+
+    #vcomments ol li {
+        list-style-type: decimal;
+    }
+
+    #vcomments ol,
+    ul {
+        display: block;
+        padding-left: 2em;
+        word-spacing: 0.05rem;
+    }
+
+    #vcomments ul li,
+    ol li {
+        display: list-item;
+        line-height: 1.8rem;
+        font-size: 1rem;
+    }
+
+    #vcomments ul li {
+        list-style-type: disc;
+    }
+
+    #vcomments ul ul li {
+        list-style-type: circle;
+    }
+
+    #vcomments table, th, td {
+        padding: 12px 13px;
+        border: 1px solid #dfe2e5;
+    }
+
+    #vcomments table, th, td {
+        border: 0;
+    }
+
+    table tr:nth-child(2n), thead {
+        background-color: #fafafa;
+    }
+
+    #vcomments table th {
+        background-color: #f2f2f2;
+        min-width: 80px;
+    }
+
+    #vcomments table td {
+        min-width: 80px;
+    }
+
+    #vcomments h1 {
+        font-size: 1.85rem;
+        font-weight: bold;
+        line-height: 2.2rem;
+    }
+
+    #vcomments h2 {
+        font-size: 1.65rem;
+        font-weight: bold;
+        line-height: 1.9rem;
+    }
+
+    #vcomments h3 {
+        font-size: 1.45rem;
+        font-weight: bold;
+        line-height: 1.7rem;
+    }
+
+    #vcomments h4 {
+        font-size: 1.25rem;
+        font-weight: bold;
+        line-height: 1.5rem;
+    }
+
+    #vcomments h5 {
+        font-size: 1.1rem;
+        font-weight: bold;
+        line-height: 1.4rem;
+    }
+
+    #vcomments h6 {
+        font-size: 1rem;
+        line-height: 1.3rem;
+    }
+
+    #vcomments p {
+        font-size: 1rem;
+        line-height: 1.5rem;
+    }
+
+    #vcomments hr {
+        margin: 12px 0;
+        border: 0;
+        border-top: 1px solid #ccc;
+    }
+
+    #vcomments blockquote {
+        margin: 15px 0;
+        border-left: 5px solid #42b983;
+        padding: 1rem 0.8rem 0.3rem 0.8rem;
+        color: #666;
+        background-color: rgba(66, 185, 131, .1);
+    }
+
+    #vcomments pre {
+        font-family: monospace, monospace;
+        padding: 1.2em;
+        margin: .5em 0;
+        background: #272822;
+        overflow: auto;
+        border-radius: 0.3em;
+        tab-size: 4;
+    }
+
+    #vcomments code {
+        font-family: monospace, monospace;
+        padding: 1px 3px;
+        font-size: 0.92rem;
+        color: #e96900;
+        background-color: #f8f8f8;
+        border-radius: 2px;
+    }
+
+    #vcomments pre code {
+        font-family: monospace, monospace;
+        padding: 0;
+        color: #e8eaf6;
+        background-color: #272822;
+    }
+
+    #vcomments pre[class*="language-"] {
+        padding: 1.2em;
+        margin: .5em 0;
+    }
+
+    #vcomments code[class*="language-"],
+    pre[class*="language-"] {
+        color: #e8eaf6;
+    }
+
+    #vcomments [type="checkbox"]:not(:checked), [type="checkbox"]:checked {
+        position: inherit;
+        margin-left: -1.3rem;
+        margin-right: 0.4rem;
+        margin-top: -1px;
+        vertical-align: middle;
+        left: unset;
+        visibility: visible;
+    }
+
+    #vcomments b,
+    strong {
+        font-weight: bold;
+    }
+
+    #vcomments dfn {
+        font-style: italic;
+    }
+
+    #vcomments small {
+        font-size: 85%;
+    }
+
+    #vcomments cite {
+        font-style: normal;
+    }
+
+    #vcomments mark {
+        background-color: #fcf8e3;
+        padding: .2em;
+    }
+
+    #vcomments table, th, td {
+        padding: 12px 13px;
+        border: 1px solid #dfe2e5;
+    }
+
+    table tr:nth-child(2n), thead {
+        background-color: #fafafa;
+    }
+
+    #vcomments table th {
+        background-color: #f2f2f2;
+        min-width: 80px;
+    }
+
+    #vcomments table td {
+        min-width: 80px;
+    }
+
+    #vcomments [type="checkbox"]:not(:checked), [type="checkbox"]:checked {
+        position: inherit;
+        margin-left: -1.3rem;
+        margin-right: 0.4rem;
+        margin-top: -1px;
+        vertical-align: middle;
+        left: unset;
+        visibility: visible;
+    }
+</style>
+
+<div class="card valine-card" data-aos="fade-up">
+    <div class="comment_headling" style="font-size: 20px; font-weight: 700; position: relative; padding-left: 20px; top: 15px; padding-bottom: 5px;">
+        <i class="fas fa-comments fa-fw" aria-hidden="true"></i>
+        <span>评论</span>
+    </div>
+    <div id="vcomments" class="card-content" style="display: grid">
+    </div>
+</div>
+
+<script src="/libs/valine/av-min.js"></script>
+<script src="/libs/valine/Valine.min.js"></script>
+<script>
+    new Valine({
+        el: '#vcomments',
+        appId: 'sxNXQ2L9Yj1y9VxBDX2sA6d8-gzGzoHsz',
+        appKey: 'YgMUSzSrmuxo97dKBzjIl5dy',
+        serverURLs: 'https://sxnxq2l9.lc-cn-n1-shared.com',
+        notify: 'true, // 邮件提醒!!!' === 'true',
+        verify: '' === 'true',
+        visitor: 'true' === 'true',
+        avatar: 'robohash',
+        pageSize: '10',
+        lang: 'zh-cn',
+        placeholder: 'ヾﾉ≧∀≦)o来啊，快活啊!'
+    });
+</script>
+
+<!--酷Q推送-->
+
+
+    
+
+    
+
+    
+
+    
+
+    
+
+<article id="prenext-posts" class="prev-next articles">
+    <div class="row article-row">
+        
+        <div class="article col s12 m6" data-aos="fade-up">
+            <div class="article-badge left-badge text-color">
+                <i class="fas fa-chevron-left"></i>&nbsp;上一篇</div>
+            <div class="card">
+                <a href="/2026/12/22/langchain-he-langgraph-ru-men-dao-shi-zhan/">
+                    <div class="card-image">
+                        
+                        
+                        <img src="/medias/loading.gif" data-original="/medias/featureimages/8.jpg" class="responsive-img" alt="Langchain和LangGraph入门到实战">
+                        
+                        <span class="card-title">Langchain和LangGraph入门到实战</span>
+                    </div>
+                </a>
+                <div class="card-content article-content">
+                    <div class="summary block-with-text">
+                        
+                            
+                        
+                    </div>
+                    <div class="publish-info">
+                        <span class="publish-date">
+                            <i class="far fa-clock fa-fw icon-date"></i>2026-12-22
+                        </span>
+                        <span class="publish-author">
+                            
+                            <i class="fas fa-bookmark fa-fw icon-category"></i>
+                            
+                            <a href="/categories/AI/" class="post-category">
+                                    AI
+                                </a>
+                            
+                            
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-action article-tags">
+                    
+                    <a href="/tags/Langchain%E5%92%8CLangGraph%E5%85%A5%E9%97%A8%E5%88%B0%E5%AE%9E%E6%88%98/">
+                        <span class="chip bg-color">Langchain和LangGraph入门到实战</span>
+                    </a>
+                    
+                </div>
+                
+            </div>
+        </div>
+        
+        
+        <div class="article col s12 m6" data-aos="fade-up">
+            <div class="article-badge right-badge text-color">
+                下一篇&nbsp;<i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="card">
+                <a href="/2026/12/03/java-zhuan-ai-ying-yong-kai-fa-xue-xi-lu-xian/">
+                    <div class="card-image">
+                        
+                        
+                        <img src="/medias/loading.gif" data-original="/medias/featureimages/16.jpg" class="responsive-img" alt="Java 后端 → AI 应用开发（LLM 工程）学习路线">
+                        
+                        <span class="card-title">Java 后端 → AI 应用开发（LLM 工程）学习路线</span>
+                    </div>
+                </a>
+                <div class="card-content article-content">
+                    <div class="summary block-with-text">
+                        
+                            
+                        
+                    </div>
+                    <div class="publish-info">
+                            <span class="publish-date">
+                                <i class="far fa-clock fa-fw icon-date"></i>2026-12-03
+                            </span>
+                        <span class="publish-author">
+                            
+                            <i class="fas fa-bookmark fa-fw icon-category"></i>
+                            
+                            <a href="/categories/AI/" class="post-category">
+                                    AI
+                                </a>
+                            
+                            
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-action article-tags">
+                    
+                    <a href="/tags/Java-%E5%90%8E%E7%AB%AF-%E2%86%92-AI-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%EF%BC%88LLM-%E5%B7%A5%E7%A8%8B%EF%BC%89%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/">
+                        <span class="chip bg-color">Java 后端 → AI 应用开发（LLM 工程）学习路线</span>
+                    </a>
+                    
+                </div>
+                
+            </div>
+        </div>
+        
+    </div>
+</article>
+
+</div>
+
+
+
+<!-- 代码块功能依赖 -->
+<script type="text/javascript" src="/libs/codeBlock/codeBlockFuction.js"></script>
+
+
+  <!-- 是否加载使用自带的 prismjs. -->
+  <script type="text/javascript" src="/libs/prism/prism.min.js"></script>
+
+
+<!-- 代码语言 -->
+
+<script type="text/javascript" src="/libs/codeBlock/codeLang.js"></script>
+
+
+<!-- 代码块复制 -->
+
+<script type="text/javascript" src="/libs/codeBlock/codeCopy.js"></script>
+
+
+<!-- 代码块收缩 -->
+
+<script type="text/javascript" src="/libs/codeBlock/codeShrink.js"></script>
+
+
+
+    </div>
+    <div id="toc-aside" class="expanded col l3 hide-on-med-and-down">
+        <div class="toc-widget card" style="background-color: white;">
+            <div class="toc-title"><i class="far fa-list-alt"></i>&nbsp;&nbsp;目录</div>
+            <div id="toc-content"></div>
+        </div>
+    </div>
+</div>
+
+<!-- TOC 悬浮按钮. -->
+
+<div id="floating-toc-btn" class="hide-on-med-and-down">
+    <a class="btn-floating btn-large bg-color">
+        <i class="fas fa-list-ul"></i>
+    </a>
+</div>
+
+
+<script src="/libs/tocbot/tocbot.min.js"></script>
+<script>
+    $(function () {
+        tocbot.init({
+            tocSelector: '#toc-content',
+            contentSelector: '#articleContent',
+            headingsOffset: -($(window).height() * 0.4 - 45),
+            collapseDepth: Number('8'),
+            headingSelector: 'h1,h2,h3, h4,h5,h6,h7,h8'
+        });
+
+        // Set scroll toc fixed.
+        let tocHeight = parseInt($(window).height() * 0.4 - 64);
+        let $tocWidget = $('.toc-widget');
+        $(window).scroll(function () {
+            let scroll = $(window).scrollTop();
+            /* add post toc fixed. */
+            if (scroll > tocHeight) {
+                $tocWidget.addClass('toc-fixed');
+            } else {
+                $tocWidget.removeClass('toc-fixed');
+            }
+        });
+
+        
+        /* 修复文章卡片 div 的宽度. */
+        let fixPostCardWidth = function (srcId, targetId) {
+            let srcDiv = $('#' + srcId);
+            if (srcDiv.length === 0) {
+                return;
+            }
+
+            let w = srcDiv.width();
+            if (w >= 450) {
+                w = w + 21;
+            } else if (w >= 350 && w < 450) {
+                w = w + 18;
+            } else if (w >= 300 && w < 350) {
+                w = w + 16;
+            } else {
+                w = w + 14;
+            }
+            $('#' + targetId).width(w);
+        };
+
+        // 切换TOC目录展开收缩的相关操作.
+        const expandedClass = 'expanded';
+        let $tocAside = $('#toc-aside');
+        let $mainContent = $('#main-content');
+        $('#floating-toc-btn .btn-floating').click(function () {
+            if ($tocAside.hasClass(expandedClass)) {
+                $tocAside.removeClass(expandedClass).hide();
+                $mainContent.removeClass('l9');
+            } else {
+                $tocAside.addClass(expandedClass).show();
+                $mainContent.addClass('l9');
+            }
+            fixPostCardWidth('artDetail', 'prenext-posts');
+        });
+        
+    });
+</script>
+
+    
+
+</main>
+
+
+
+
+    <footer class="page-footer bg-color">
+    
+
+    <div class="container row center-align"
+         style="margin-bottom: 15px !important;">
+        <div class="col s12 m8 l8 copy-right">
+            Copyright&nbsp;&copy;
+            
+                <span id="year">2022-2026</span>
+            
+            <a href="/about" target="_blank">L ZHEN</a>
+            |&nbsp;Powered by&nbsp;<a href="https://hexo.io/" target="_blank">Hexo</a>
+            |&nbsp;Theme&nbsp;<a href="https://github.com/blinkfox/hexo-theme-matery" target="_blank">Matery</a>
+            <br>
+            
+                &nbsp;<i class="fas fa-chart-area"></i>&nbsp;站点总字数:&nbsp;<span
+                        class="white-color">1466.6k</span>
+            
+            
+            
+                
+            
+            
+                <span id="busuanzi_container_site_pv">
+                &nbsp;|&nbsp;<i class="far fa-eye"></i>&nbsp;总访问量:&nbsp;
+                    <span id="busuanzi_value_site_pv" class="white-color"></span>
+            </span>
+            
+            
+                <span id="busuanzi_container_site_uv">
+                &nbsp;|&nbsp;<i class="fas fa-users"></i>&nbsp;总访问人数:&nbsp;
+                    <span id="busuanzi_value_site_uv" class="white-color"></span>
+            </span>
+            
+            <br>
+
+            <!-- 运行天数提醒. -->
+            
+                <span id="sitetime"> Loading ...</span>
+                <script>
+                    var calcSiteTime = function () {
+                        var seconds = 1000;
+                        var minutes = seconds * 60;
+                        var hours = minutes * 60;
+                        var days = hours * 24;
+                        var years = days * 365;
+                        var today = new Date();
+                        var startYear = "2022";
+                        var startMonth = "10";
+                        var startDate = "16";
+                        var startHour = "12";
+                        var startMinute = "0";
+                        var startSecond = "0";
+                        var todayYear = today.getFullYear();
+                        var todayMonth = today.getMonth() + 1;
+                        var todayDate = today.getDate();
+                        var todayHour = today.getHours();
+                        var todayMinute = today.getMinutes();
+                        var todaySecond = today.getSeconds();
+                        var t1 = Date.UTC(startYear, startMonth, startDate, startHour, startMinute, startSecond);
+                        var t2 = Date.UTC(todayYear, todayMonth, todayDate, todayHour, todayMinute, todaySecond);
+                        var diff = t2 - t1;
+                        var diffYears = Math.floor(diff / years);
+                        var diffDays = Math.floor((diff / days) - diffYears * 365);
+
+                        // 区分是否有年份.
+                        var language = 'zh-CN';
+                        if (startYear === String(todayYear)) {
+                            document.getElementById("year").innerHTML = todayYear;
+                            var daysTip = 'This site has been running for ' + diffDays + ' days';
+                            if (language === 'zh-CN') {
+                                daysTip = '本站已运行 ' + diffDays + ' 天';
+                            } else if (language === 'zh-HK') {
+                                daysTip = '本站已運行 ' + diffDays + ' 天';
+                            }
+                            document.getElementById("sitetime").innerHTML = daysTip;
+                        } else {
+                            document.getElementById("year").innerHTML = startYear + " - " + todayYear;
+                            var yearsAndDaysTip = 'This site has been running for ' + diffYears + ' years and '
+                                + diffDays + ' days';
+                            if (language === 'zh-CN') {
+                                yearsAndDaysTip = '本站已运行 ' + diffYears + ' 年 ' + diffDays + ' 天';
+                            } else if (language === 'zh-HK') {
+                                yearsAndDaysTip = '本站已運行 ' + diffYears + ' 年 ' + diffDays + ' 天';
+                            }
+                            document.getElementById("sitetime").innerHTML = yearsAndDaysTip;
+                        }
+                    }
+
+                    calcSiteTime();
+                </script>
+            
+            <br>
+            
+        </div>
+        <div class="col s12 m4 l4 social-link social-statis">
+
+
+    <a href="mailto:1390211724@qq.com" class="tooltipped" target="_blank" data-tooltip="邮件联系我" data-position="top" data-delay="50">
+        <i class="fas fa-envelope-open"></i>
+    </a>
+
+
+
+
+
+
+
+    <a href="tencent://AddContact/?fromId=50&fromSubId=1&subcmd=all&uin=1390211724" class="tooltipped" target="_blank" data-tooltip="QQ联系我: 1390211724" data-position="top" data-delay="50">
+        <i class="fab fa-qq"></i>
+    </a>
+
+
+
+
+
+
+
+</div>
+    </div>
+</footer>
+
+<div class="progress-bar"></div>
+
+
+    <!-- 搜索遮罩框 -->
+<div id="searchModal" class="modal">
+    <div class="modal-content">
+        <div class="search-header">
+            <span class="title"><i class="fas fa-search"></i>&nbsp;&nbsp;搜索</span>
+            <input type="search" id="searchInput" name="s" placeholder="请输入搜索的关键字"
+                   class="search-input">
+        </div>
+        <div id="searchResult"></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var searchFunc = function (path, search_id, content_id) {
+        'use strict';
+        $.ajax({
+            url: path,
+            dataType: "xml",
+            success: function (xmlResponse) {
+                // get the contents from search data
+                var datas = $("entry", xmlResponse).map(function () {
+                    return {
+                        title: $("title", this).text(),
+                        content: $("content", this).text(),
+                        url: $("url", this).text()
+                    };
+                }).get();
+                var $input = document.getElementById(search_id);
+                var $resultContent = document.getElementById(content_id);
+                $input.addEventListener('input', function () {
+                    var str = '<ul class=\"search-result-list\">';
+                    var keywords = this.value.trim().toLowerCase().split(/[\s\-]+/);
+                    $resultContent.innerHTML = "";
+                    if (this.value.trim().length <= 0) {
+                        return;
+                    }
+                    // perform local searching
+                    datas.forEach(function (data) {
+                        var isMatch = true;
+                        var data_title = data.title.trim().toLowerCase();
+                        var data_content = data.content.trim().replace(/<[^>]+>/g, "").toLowerCase();
+                        var data_url = data.url;
+                        data_url = data_url.indexOf('/') === 0 ? data.url : '/' + data_url;
+                        var index_title = -1;
+                        var index_content = -1;
+                        var first_occur = -1;
+                        // only match artiles with not empty titles and contents
+                        if (data_title !== '' && data_content !== '') {
+                            keywords.forEach(function (keyword, i) {
+                                index_title = data_title.indexOf(keyword);
+                                index_content = data_content.indexOf(keyword);
+                                if (index_title < 0 && index_content < 0) {
+                                    isMatch = false;
+                                } else {
+                                    if (index_content < 0) {
+                                        index_content = 0;
+                                    }
+                                    if (i === 0) {
+                                        first_occur = index_content;
+                                    }
+                                }
+                            });
+                        }
+                        // show search results
+                        if (isMatch) {
+                            str += "<li><a href='" + data_url + "' class='search-result-title'>" + data_title + "</a>";
+                            var content = data.content.trim().replace(/<[^>]+>/g, "");
+                            if (first_occur >= 0) {
+                                // cut out 100 characters
+                                var start = first_occur - 20;
+                                var end = first_occur + 80;
+                                if (start < 0) {
+                                    start = 0;
+                                }
+                                if (start === 0) {
+                                    end = 100;
+                                }
+                                if (end > content.length) {
+                                    end = content.length;
+                                }
+                                var match_content = content.substr(start, end);
+                                // highlight all keywords
+                                keywords.forEach(function (keyword) {
+                                    var regS = new RegExp(keyword, "gi");
+                                    match_content = match_content.replace(regS, "<em class=\"search-keyword\">" + keyword + "</em>");
+                                });
+
+                                str += "<p class=\"search-result\">" + match_content + "...</p>"
+                            }
+                            str += "</li>";
+                        }
+                    });
+                    str += "</ul>";
+                    $resultContent.innerHTML = str;
+                });
+            }
+        });
+    };
+
+    searchFunc('/search.xml', 'searchInput', 'searchResult');
+});
+</script>
+
+    <!-- 白天和黑夜主题 -->
+<div class="stars-con">
+    <div id="stars"></div>
+    <div id="stars2"></div>
+    <div id="stars3"></div>  
+</div>
+
+<script>
+    function switchNightMode() {
+        $('<div class="Cuteen_DarkSky"><div class="Cuteen_DarkPlanet"></div></div>').appendTo($('body')),
+        setTimeout(function () {
+            $('body').hasClass('DarkMode') 
+            ? ($('body').removeClass('DarkMode'), localStorage.setItem('isDark', '0'), $('#sum-moon-icon').removeClass("fa-sun").addClass('fa-moon')) 
+            : ($('body').addClass('DarkMode'), localStorage.setItem('isDark', '1'), $('#sum-moon-icon').addClass("fa-sun").removeClass('fa-moon')),
+            
+            setTimeout(function () {
+            $('.Cuteen_DarkSky').fadeOut(1e3, function () {
+                $(this).remove()
+            })
+            }, 2e3)
+        })
+    }
+</script>
+
+    <!-- 回到顶部按钮 -->
+<div id="backTop" class="top-scroll">
+    <a class="btn-floating btn-large waves-effect waves-light" href="#!">
+        <i class="fas fa-arrow-up"></i>
+    </a>
+</div>
+
+
+    <script src="/libs/materialize/materialize.min.js"></script>
+    <script src="/libs/masonry/masonry.pkgd.min.js"></script>
+    <script src="/libs/aos/aos.js"></script>
+    <script src="/libs/scrollprogress/scrollProgress.min.js"></script>
+    <script src="/libs/lightGallery/js/lightgallery-all.min.js"></script>
+    <script src="/js/matery.js"></script>
+
+    
+        <!-- <script src='https://unpkg.com/mermaid@latest/dist/mermaid.min.js'></script> -->
+        <script src='/libs/mermaid/mermaid.min.js'></script>
+        <script>
+          if (window.mermaid) {
+            mermaid.initialize({theme: 'forest'});
+          }
+        </script>
+    
+
+    
+
+    <!-- 雪花特效 -->
+    
+
+    <!-- 鼠标星星特效 -->
+    
+
+     
+        <script src="https://ssl.captcha.qq.com/TCaptcha.js"></script>
+        <script src="/libs/others/TencentCaptcha.js"></script>
+        <button id="TencentCaptcha" data-appid="197482151" data-cbfn="callback" type="button" hidden></button>
+    
+
+    <!-- Baidu Analytics -->
+
+    <!-- Baidu Push -->
+
+<script>
+    (function () {
+        var bp = document.createElement('script');
+        var curProtocol = window.location.protocol.split(':')[0];
+        if (curProtocol === 'https') {
+            bp.src = 'https://zz.bdstatic.com/linksubmit/push.js';
+        } else {
+            bp.src = 'http://push.zhanzhang.baidu.com/push.js';
+        }
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(bp, s);
+    })();
+</script>
+
+    
+    
+    <script async src="/libs/others/busuanzi.pure.mini.js"></script>
+    
+
+    
+
+    
+
+    <!--腾讯兔小巢-->
+    
+    
+
+    
+
+    
+
+    
+    <script src="/libs/instantpage/instantpage.js" type="module"></script>
+    
+
+
+        <style>
+            [bg-lazy] {
+                background-image: none !important;
+                background-color: #eee !important;
+            }
+        </style>
+        <script>
+            window.imageLazyLoadSetting = {
+                isSPA: false,
+                preloadRatio: 1,
+                processImages: null,
+            };
+        </script><script>window.addEventListener("load",function(){var t=/\.(gif|jpg|jpeg|tiff|png)$/i,r=/^data:image\/[a-z]+;base64,/;Array.prototype.slice.call(document.querySelectorAll("img[data-original]")).forEach(function(a){var e=a.parentNode;"A"===e.tagName&&(e.href.match(t)||e.href.match(r))&&(e.href=a.dataset.original)})});</script><script>(r=>{r.imageLazyLoadSetting.processImages=t;var a=r.imageLazyLoadSetting.isSPA,o=r.imageLazyLoadSetting.preloadRatio||1,d=i();function i(){var t=Array.prototype.slice.call(document.querySelectorAll("img[data-original]")),e=Array.prototype.slice.call(document.querySelectorAll("[bg-lazy]"));return t.concat(e)}function t(t){(a||t)&&(d=i());for(var e,n=0;n<d.length;n++)0<=(e=(e=d[n]).getBoundingClientRect()).bottom&&0<=e.left&&e.top<=(r.innerHeight*o||document.documentElement.clientHeight*o)&&(()=>{var t,e,a,o,i=d[n];e=function(){d=d.filter(function(t){return i!==t}),r.imageLazyLoadSetting.onImageLoaded&&r.imageLazyLoadSetting.onImageLoaded(i)},(t=i).dataset.loaded||(t.hasAttribute("bg-lazy")?(t.removeAttribute("bg-lazy"),e&&e()):(a=new Image,o=t.getAttribute("data-original"),a.onload=function(){t.src=o,t.removeAttribute("data-original"),t.setAttribute("data-loaded",!0),e&&e()},a.onerror=function(){t.removeAttribute("data-original"),t.setAttribute("data-loaded",!1),t.src=o},t.src!==o&&(a.src=o)))})()}function e(){clearTimeout(t.tId),t.tId=setTimeout(t,500)}t(),document.addEventListener("scroll",e),r.addEventListener("resize",e),r.addEventListener("orientationchange",e)})(this);</script></body>
+
+</html>

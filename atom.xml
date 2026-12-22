@@ -6,7 +6,7 @@
   <link href="http://fahaxikilz.github.io/atom.xml" rel="self"/>
   
   <link href="http://fahaxikilz.github.io/"/>
-  <updated>2026-12-03T06:18:29.768Z</updated>
+  <updated>2026-12-22T03:45:09.973Z</updated>
   <id>http://fahaxikilz.github.io/</id>
   
   <author>
@@ -15,6 +15,58 @@
   </author>
   
   <generator uri="https://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>Langchain和LangGraph入门到实战</title>
+    <link href="http://fahaxikilz.github.io/2026/12/22/langchain-he-langgraph-ru-men-dao-shi-zhan/"/>
+    <id>http://fahaxikilz.github.io/2026/12/22/langchain-he-langgraph-ru-men-dao-shi-zhan/</id>
+    <published>2026-12-22T03:45:03.000Z</published>
+    <updated>2026-12-22T03:45:09.973Z</updated>
+    
+    
+      
+      
+        
+        
+    <summary type="html">&lt;blockquote&gt;
+&lt;p&gt;原文链接：&lt;a</summary>
+        
+      
+    
+    
+    
+    <category term="AI" scheme="http://fahaxikilz.github.io/categories/AI/"/>
+    
+    
+    <category term="Langchain和LangGraph入门到实战" scheme="http://fahaxikilz.github.io/tags/Langchain%E5%92%8CLangGraph%E5%85%A5%E9%97%A8%E5%88%B0%E5%AE%9E%E6%88%98/"/>
+    
+  </entry>
+  
+  <entry>
+    <title>AI Agent 应用开发学习路线</title>
+    <link href="http://fahaxikilz.github.io/2026/12/21/ai-agent-ying-yong-kai-fa-xue-xi-lu-xian/"/>
+    <id>http://fahaxikilz.github.io/2026/12/21/ai-agent-ying-yong-kai-fa-xue-xi-lu-xian/</id>
+    <published>2026-12-21T08:30:47.000Z</published>
+    <updated>2026-12-21T08:31:56.181Z</updated>
+    
+    
+      
+      
+        
+        
+    <summary type="html">&lt;blockquote&gt;
+&lt;p&gt;文章转载自：&lt;a href=&quot;https://www.codefather.cn/course/1789189862986850306/section/1990748661016997890&quot;&gt;AI Agent 应用开发学习路线 | 26</summary>
+        
+      
+    
+    
+    
+    <category term="AI" scheme="http://fahaxikilz.github.io/categories/AI/"/>
+    
+    
+    <category term="AI Agent 应用开发学习路线" scheme="http://fahaxikilz.github.io/tags/AI-Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/"/>
+    
+  </entry>
   
   <entry>
     <title>Java 后端 → AI 应用开发（LLM 工程）学习路线</title>
@@ -78,8 +130,8 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;blockquote&gt;
-&lt;p&gt;内容转载自：&lt;a</summary>
+    <summary type="html">&lt;blockquote&gt;
+&lt;p&gt;内容转载自：&lt;a href=&quot;https://www.codefather.cn/course/1930517607799193602&quot;&gt;23 种设计模式教程(保姆级) - 编程导航 |</summary>
         
       
     
@@ -104,7 +156,7 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h2 id=&quot;一、WebSocket-基础回顾&quot;&gt;&lt;a</summary>
+    <summary type="html">&lt;h2 id=&quot;一、WebSocket-基础回顾&quot;&gt;&lt;a href=&quot;#一、WebSocket-基础回顾&quot; class=&quot;headerlink&quot; title=&quot;一、WebSocket 基础回顾&quot;&gt;&lt;/a&gt;一、WebSocket 基础回顾&lt;/h2&gt;&lt;h3</summary>
         
       
     
@@ -131,7 +183,9 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h2 id=&quot;多少换手才算换手充分&quot;&gt;&lt;a</summary>
+    <summary type="html">&lt;h2 id=&quot;多少换手才算换手充分&quot;&gt;&lt;a href=&quot;#多少换手才算换手充分&quot; class=&quot;headerlink&quot; title=&quot;多少换手才算换手充分&quot;&gt;&lt;/a&gt;多少换手才算换手充分&lt;/h2&gt;&lt;p&gt;  按流通市值分：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;30-50亿的小票 —</summary>
         
       
     
@@ -156,7 +210,7 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;blockquote&gt;
+    <summary type="html">&lt;blockquote&gt;
 &lt;p&gt;转载：&lt;a</summary>
         
       
@@ -182,7 +236,7 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h2 id=&quot;一、Claude-Code-是什么&quot;&gt;&lt;a</summary>
+    <summary type="html">&lt;h2 id=&quot;一、Claude-Code-是什么&quot;&gt;&lt;a href=&quot;#一、Claude-Code-是什么&quot; class=&quot;headerlink&quot; title=&quot;一、Claude Code 是什么?&quot;&gt;&lt;/a&gt;一、Claude Code 是什么?&lt;/h2&gt;&lt;p&gt;Claude</summary>
         
       
     
@@ -207,8 +261,10 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;blockquote&gt;
-&lt;p&gt;后面使用spring ai 1.1.3</summary>
+    <summary type="html">&lt;blockquote&gt;
+&lt;p&gt;后面使用spring ai 1.1.3 &amp;amp; deepseek api，走过笔记内容，部分内容已经根据1.1.3版本做过修改&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h1 id=&quot;认识AI&quot;&gt;&lt;a href=&quot;#认识AI&quot;</summary>
         
       
     
@@ -233,7 +289,7 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h1 id=&quot;Dart&quot;&gt;&lt;a href=&quot;#Dart&quot;</summary>
+    <summary type="html">&lt;h1 id=&quot;Dart&quot;&gt;&lt;a href=&quot;#Dart&quot; class=&quot;headerlink&quot; title=&quot;Dart&quot;&gt;&lt;/a&gt;Dart&lt;/h1&gt;&lt;h2 id=&quot;数据类型&quot;&gt;&lt;a href=&quot;#数据类型&quot; class=&quot;headerlink&quot;</summary>
         
       
     
@@ -258,7 +314,7 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h1 id=&quot;第01章-高性能架构模式&quot;&gt;&lt;a</summary>
+    <summary type="html">&lt;h1 id=&quot;第01章-高性能架构模式&quot;&gt;&lt;a href=&quot;#第01章-高性能架构模式&quot; class=&quot;headerlink&quot; title=&quot;第01章 高性能架构模式&quot;&gt;&lt;/a&gt;第01章</summary>
         
       
     
@@ -283,7 +339,7 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h2 id=&quot;一、普罗米修斯监控概述&quot;&gt;&lt;a</summary>
+    <summary type="html">&lt;h2 id=&quot;一、普罗米修斯监控概述&quot;&gt;&lt;a href=&quot;#一、普罗米修斯监控概述&quot; class=&quot;headerlink&quot; title=&quot;一、普罗米修斯监控概述&quot;&gt;&lt;/a&gt;一、普罗米修斯监控概述&lt;/h2&gt;&lt;h3 id=&quot;1-1-什么是普罗米修斯监控&quot;&gt;&lt;a</summary>
         
       
     
@@ -308,7 +364,7 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h1 id=&quot;禹神：一小时快速上手Electron&quot;&gt;&lt;a</summary>
+    <summary type="html">&lt;h1 id=&quot;禹神：一小时快速上手Electron&quot;&gt;&lt;a href=&quot;#禹神：一小时快速上手Electron&quot; class=&quot;headerlink&quot;</summary>
         
       
     
@@ -333,7 +389,7 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h2 id=&quot;多数据源切换&quot;&gt;&lt;a href=&quot;#多数据源切换&quot;</summary>
+    <summary type="html">&lt;h2 id=&quot;多数据源切换&quot;&gt;&lt;a href=&quot;#多数据源切换&quot; class=&quot;headerlink&quot; title=&quot;多数据源切换&quot;&gt;&lt;/a&gt;多数据源切换&lt;/h2&gt;&lt;h3 id=&quot;1-配置数据源&quot;&gt;&lt;a href=&quot;#1-配置数据源&quot; class=&quot;headerlink&quot;</summary>
         
       
     
@@ -358,7 +414,8 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;pre class=&quot;line-numbers</summary>
+    <summary type="html">&lt;pre class=&quot;line-numbers language-none&quot;&gt;&lt;code class=&quot;language-none&quot;&gt;通过网盘分享的文件：黑马Elasticsearch
+链接:</summary>
         
       
     
@@ -383,7 +440,7 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h3 id=&quot;一、urllib库的使用介绍&quot;&gt;&lt;a</summary>
+    <summary type="html">&lt;h3 id=&quot;一、urllib库的使用介绍&quot;&gt;&lt;a href=&quot;#一、urllib库的使用介绍&quot; class=&quot;headerlink&quot; title=&quot;一、urllib库的使用介绍&quot;&gt;&lt;/a&gt;一、urllib库的使用介绍&lt;/h3&gt;&lt;h4</summary>
         
       
     
@@ -408,7 +465,7 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h2 id=&quot;微信扫码登录&quot;&gt;&lt;a href=&quot;#微信扫码登录&quot;</summary>
+    <summary type="html">&lt;h2 id=&quot;微信扫码登录&quot;&gt;&lt;a href=&quot;#微信扫码登录&quot; class=&quot;headerlink&quot; title=&quot;微信扫码登录&quot;&gt;&lt;/a&gt;微信扫码登录&lt;/h2&gt;&lt;h3 id=&quot;1-前期准备（获取微信开发者权限）&quot;&gt;&lt;a href=&quot;#1-前期准备（获取微信开发者权限）&quot;</summary>
         
       
     
@@ -433,7 +490,7 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h2 id=&quot;0-配置环境&quot;&gt;&lt;a href=&quot;#0-配置环境&quot;</summary>
+    <summary type="html">&lt;h2 id=&quot;0-配置环境&quot;&gt;&lt;a href=&quot;#0-配置环境&quot; class=&quot;headerlink&quot; title=&quot;0 配置环境&quot;&gt;&lt;/a&gt;0 配置环境&lt;/h2&gt;&lt;h3 id=&quot;下载-net-core-SDK&quot;&gt;&lt;a href=&quot;#下载-net-core-SDK&quot;</summary>
         
       
     
@@ -458,7 +515,7 @@
       
         
         
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h3 id=&quot;一：Spring缓存抽象&quot;&gt;&lt;a</summary>
+    <summary type="html">&lt;h3 id=&quot;一：Spring缓存抽象&quot;&gt;&lt;a href=&quot;#一：Spring缓存抽象&quot; class=&quot;headerlink&quot;</summary>
         
       
     
@@ -468,56 +525,6 @@
     
     
     <category term="Spring Cache" scheme="http://fahaxikilz.github.io/tags/Spring-Cache/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>SpringSecurity6+OAuth2</title>
-    <link href="http://fahaxikilz.github.io/2024/06/05/springsecurity6-oauth2/"/>
-    <id>http://fahaxikilz.github.io/2024/06/05/springsecurity6-oauth2/</id>
-    <published>2024-06-05T07:15:16.000Z</published>
-    <updated>2025-07-21T06:20:13.149Z</updated>
-    
-    
-      
-      
-        
-        
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h1 id=&quot;第一章-Spring-Security快速入门&quot;&gt;&lt;a</summary>
-        
-      
-    
-    
-    
-    <category term="后端框架" scheme="http://fahaxikilz.github.io/categories/%E5%90%8E%E7%AB%AF%E6%A1%86%E6%9E%B6/"/>
-    
-    
-    <category term="SpringSecurity6+OAuth2" scheme="http://fahaxikilz.github.io/tags/SpringSecurity6-OAuth2/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>Seata保姆级安装教程</title>
-    <link href="http://fahaxikilz.github.io/2024/05/10/seata-bao-mu-ji-an-zhuang-jiao-cheng/"/>
-    <id>http://fahaxikilz.github.io/2024/05/10/seata-bao-mu-ji-an-zhuang-jiao-cheng/</id>
-    <published>2024-05-10T08:30:51.000Z</published>
-    <updated>2025-07-21T06:20:12.656Z</updated>
-    
-    
-      
-      
-        
-        
-    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;h1 id=&quot;Seata保姆级安装教程&quot;&gt;&lt;a</summary>
-        
-      
-    
-    
-    
-    <category term="微服务" scheme="http://fahaxikilz.github.io/categories/%E5%BE%AE%E6%9C%8D%E5%8A%A1/"/>
-    
-    
-    <category term="Seata保姆级安装教程" scheme="http://fahaxikilz.github.io/tags/Seata%E4%BF%9D%E5%A7%86%E7%BA%A7%E5%AE%89%E8%A3%85%E6%95%99%E7%A8%8B/"/>
     
   </entry>
   

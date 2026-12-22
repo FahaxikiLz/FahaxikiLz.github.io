@@ -57,9 +57,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.css">
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-math@4.0.0/dist/style.css">
-<!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0">
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"><link rel="alternate" href="/atom.xml" title="爱哭的小河豚" type="application/atom+xml">
+
 <style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
-<link rel="alternate" href="/atom.xml" title="爱哭的小河豚" type="application/atom+xml">
 </head>
 
 
@@ -419,7 +419,7 @@
 
         <div class="card-content article-card-content">
             <div id="articleContent">
-                <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css"><h1 id="秒杀系统【并发读、并发写】"><a href="#秒杀系统【并发读、并发写】" class="headerlink" title="秒杀系统【并发读、并发写】"></a>秒杀系统【并发读、并发写】</h1><p>1.秒杀时大量用户会在高并发同一时间同时进行抢购，网站瞬时访问流量激增。<br>2.秒杀一般是访问请求数量远远大于库存数量，只有少部分用户能够秒杀成功。<br>3.秒杀业务流程比较简单，一般就是下订单减库存。</p>
+                <h1 id="秒杀系统【并发读、并发写】"><a href="#秒杀系统【并发读、并发写】" class="headerlink" title="秒杀系统【并发读、并发写】"></a>秒杀系统【并发读、并发写】</h1><p>1.秒杀时大量用户会在高并发同一时间同时进行抢购，网站瞬时访问流量激增。<br>2.秒杀一般是访问请求数量远远大于库存数量，只有少部分用户能够秒杀成功。<br>3.秒杀业务流程比较简单，一般就是下订单减库存。</p>
 <h2 id="一、设计思路"><a href="#一、设计思路" class="headerlink" title="一、设计思路"></a>一、设计思路</h2><p>1.BlockingQueue阻塞队列限流： 鉴于只有少部分用户能够秒杀成功，所以要限制大部分流量，只允许少部分流量进入服务后端。</p>
 <p>2.redis,MQ削峰：对于秒杀系统瞬时会有大量用户涌入，所以在抢购一开始会有很高的瞬间峰值。高峰值流量是压垮系统很重要的原因，所以如何把瞬间的高流量变成一段时间平稳的流量也是设计秒杀系统很重要的思路。实现削峰的常用的方法有利用redis缓存和RocketMQ消息中间件等技术。</p>
 <p>3.异步处理：秒杀系统是一个高并发系统，采用异步处理模式可以极大地提高系统并发量，其实异步处理就是削峰的一种实现方式。</p>
@@ -1072,7 +1072,7 @@
             <br>
             
                 &nbsp;<i class="fas fa-chart-area"></i>&nbsp;站点总字数:&nbsp;<span
-                        class="white-color">1300.2k</span>
+                        class="white-color">1466.6k</span>
             
             
             
