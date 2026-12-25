@@ -1015,8 +1015,6 @@ print(response)
    2. 多模态（multimodal）
    3. LangGraph部署
 
-📁 [第2章. LangChain入门](https://my.feishu.cn/wiki/RueEwEMrpiTd6ykN3UecI0MLnrf)
-
 ## 第1节. LangChain核心组件
 
 ### 认识**LangChain**
@@ -3933,8 +3931,6 @@ async def clear_chat_messages(thread_id: str):
 # 第3章. Agent进阶
 
 ambient
-
-📁 [第3章. Agent进阶](https://my.feishu.cn/wiki/SzinwOofOi1UG5kS9N4cWw5fngd)
 
 ## 第1节. Runtime
 
@@ -7216,8 +7212,6 @@ print(try_rag("茅台2025年的市盈率和市净率是多少"))
 - **第1节. 构建知识库**：核心关注**离线阶段**的每个组件用法及企业优化方案
 - **第2节. RAG Agent**: 核心关注如何利用LangChain构建RAG Agent，实现**在线阶段**的知识检索和问答，并通过优化手段提高回答的准确度
 - **第3节. RAG评估**: 核心是RAG系统的健康指标，如何利用工具去**评估**RAG系统的能力
-
-📁 [第4章. Agentic RAG](https://my.feishu.cn/wiki/B1d1wOnMOiQFKpkAU9rca2ainJh)
 
 ## 第1节 RAG Agent
 
@@ -14258,8 +14252,6 @@ LangChain 1.x之后的版本中，Agent的底层实现已经全部替换为基�
 1. LangGraph的基本概念和快速入门
 2. LangGraph中常见的WorkFlow形式
 3. 培养LangGraph思维模式
-
-📁 [第5章. LangGraph](https://my.feishu.cn/wiki/MBmawTsqeiEVu6kntrWcDUXTnId)
 
 ## 第1节. 基本概念和入门
 
