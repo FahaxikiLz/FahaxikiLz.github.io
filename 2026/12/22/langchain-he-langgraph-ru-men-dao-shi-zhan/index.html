@@ -380,21 +380,21 @@
                 
                 <div class="post-date info-break-policy">
                     <i class="far fa-calendar-check fa-fw"></i>更新日期:&nbsp;&nbsp;
-                    2026-12-22
+                    2026-12-28
                 </div>
                 
 
                 
                 <div class="info-break-policy">
                     <i class="far fa-file-word fa-fw"></i>文章字数:&nbsp;&nbsp;
-                    161.5k
+                    166.3k
                 </div>
                 
 
                 
                 <div class="info-break-policy">
                     <i class="far fa-clock fa-fw"></i>阅读时长:&nbsp;&nbsp;
-                    652 分
+                    671 分
                 </div>
                 
 
@@ -1233,7 +1233,6 @@ print(response)<span aria-hidden="true" class="line-numbers-rows"><span></span><
 </ol>
 </li>
 </ol>
-<p>📁 <a target="_blank" rel="noopener" href="https://my.feishu.cn/wiki/RueEwEMrpiTd6ykN3UecI0MLnrf">第2章. LangChain入门</a></p>
 <h2 id="第1节-LangChain核心组件"><a href="#第1节-LangChain核心组件" class="headerlink" title="第1节. LangChain核心组件"></a>第1节. LangChain核心组件</h2><h3 id="认识LangChain"><a href="#认识LangChain" class="headerlink" title="认识LangChain"></a>认识<strong>LangChain</strong></h3><p>LangChain 由 Harrison Chase 创建于2022年10月，是用于开发<strong>智能体工程（Agent Engineering）</strong>的平台<strong>。</strong></p>
 <p>官网地址：</p>
 <p>🔗 <a target="_blank" rel="noopener" href="https://www.langchain.com/">LangChain</a></p>
@@ -1564,6 +1563,14 @@ model = ChatTongyi(
 <li><p>测试，查看生成的模型类型：</p>
 <pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">print(type(model)) # &lt;class 'langchain_community.chat_models.tongyi.ChatTongyi'&gt;<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></li>
 </ol>
+<blockquote>
+<p><strong>补充点（Python 基础）</strong>：查一个函数有哪些参数，PyCharm 里按 <code>Ctrl+P</code>；或者用 <code>inspect.signature(f)</code> / <code>help(f)</code>。<code>init_chat_model</code> 的签名里看不到 <code>temperature</code> 这类参数，因为它们走 <code>**kwargs</code>，要看底层模型类的字段清单：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">m = init_chat_model("deepseek-chat")
+sorted(type(m).model_fields)                   # 所有可用字段名
+type(m).model_fields["temperature"].default    # 默认值<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+
+<p>传完用 <code>m.temperature</code> 读回验证——pydantic 允许额外字段，参数名写错可能被静默忽略。</p>
+</blockquote>
 <h4 id="访问模型"><a href="#访问模型" class="headerlink" title="访问模型"></a>访问模型</h4><p>LangChain提供了两个不同的方法来访问模型：</p>
 <ul>
 <li>invoke：阻塞式访问</li>
@@ -1588,6 +1595,33 @@ print(type(stream))
 for chunk in stream:
     print(chunk.content, end="", flush=True)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<p><code>invoke</code> 和 <code>stream</code> 返回的响应类型不同：</p>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>返回类型</th>
+<th>怎么取内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>model.invoke(...)</code></td>
+<td><code>AIMessage</code>（一个完整对象）</td>
+<td><code>r.content</code></td>
+</tr>
+<tr>
+<td><code>model.stream(...)</code></td>
+<td>迭代器，元素是 <code>AIMessageChunk</code></td>
+<td><code>for c in r: c.content</code></td>
+</tr>
+</tbody></table>
+<p><code>stream</code> 返回的是迭代器，要 for 循环逐个取，写 <code>model.stream(...).content</code> 会报错——迭代器没有 <code>.content</code> 属性。<code>AIMessageChunk</code> 是 <code>AIMessage</code> 的<strong>子类</strong>（<code>isinstance(chunk, AIMessage)</code> 为 True），属性名完全一样（<code>.content</code> / <code>.tool_calls</code> / <code>.response_metadata</code> / <code>.id</code>），所以换着写代码不会报「属性不存在」。差别在语义：</p>
+<ul>
+<li><code>AIMessage.content</code> 是完整文本；<code>AIMessageChunk.content</code> 只是这一小段的增量文本</li>
+<li><code>AIMessageChunk</code> 支持用 <code>+</code> 拼接：<code>full = chunk1 + chunk2 + ...</code> 得到合并后的完整消息（<code>content</code> 拼接、<code>tool_calls</code> 合并），把所有 chunk 拼起来约等于 <code>invoke</code> 的结果</li>
+<li>流式下 <code>id</code>、完整的 <code>response_metadata</code>（<code>finish_reason</code>、<code>token_usage</code> 等）通常只出现在<strong>最后一个</strong> chunk 里，中间的 chunk 往往是 <code>None</code></li>
+<li>判断是不是增量用 <code>isinstance(token, AIMessageChunk)</code>，别用 <code>token == AIMessage</code>（永远 False）</li>
+</ul>
 <h4 id="在Agent中使用模型"><a href="#在Agent中使用模型" class="headerlink" title="在Agent中使用模型"></a>在Agent中使用模型</h4><p>Langchain提供了一个<code>create_agent</code>方法用来快速创建智能体。当我们创建Agent的时候，可以直接使用创建好的Model，也可以指定模型名，让Langchain自动初始化模型。</p>
 <h5 id="创建智能体"><a href="#创建智能体" class="headerlink" title="创建智能体"></a>创建智能体</h5><ol>
 <li>创建智能体，指定模型名，由Langchain初始化模型</li>
@@ -1612,7 +1646,16 @@ model = ChatTongyi(
 # 2.使用初始化好的model创建智能体
 agent = create_agent(model=model)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
-<h5 id="调用智能体"><a href="#调用智能体" class="headerlink" title="调用智能体"></a>调用智能体</h5><p>智能体也分为阻塞调用和流式调用两种。</p>
+<h5 id="调用智能体"><a href="#调用智能体" class="headerlink" title="调用智能体"></a>调用智能体</h5><blockquote>
+<p><strong>补充点：<code>init_chat_model</code> / 模型类 和 <code>create_agent</code> 的分工</strong></p>
+<ul>
+<li><code>init_chat_model(...)</code>、<code>ChatTongyi(...)</code> 这类是<strong>创建一个模型对象</strong>（Model）；<code>create_agent(...)</code> 才是<strong>创建智能体</strong>（Agent）。</li>
+<li>上面 <code>create_agent(model="deepseek-chat")</code> 是「传模型名让 LangChain 自己初始化模型」，所以你在 <code>init_chat_model</code> 里看到过的 <code>model_provider</code>、<code>base_url</code><br>这些参数，在 <code>create_agent</code> 里也能传；但 <code>create_agent</code> 独有的参数（<code>tools</code>、<code>system_prompt</code>、<code>checkpointer</code> 等）在 <code>init_chat_model</code> 里是没有的。</li>
+<li>只想调一次模型拿结果：<code>model.invoke("...")</code> 即可，不需要放进 Agent。</li>
+<li>需要<strong>调工具、多轮循环、带记忆</strong>才用 <code>create_agent(model=model, tools=[...])</code> 包一层。</li>
+</ul>
+</blockquote>
+<p>智能体也分为阻塞调用和流式调用两种。</p>
 <ol>
 <li><p>阻塞式调用，使用invoke方法：</p>
 <pre class="line-numbers language-Python" data-language="Python"><code class="language-Python"># 2.调用模型，需要传入一个消息列表
@@ -1637,6 +1680,64 @@ print(response)<span aria-hidden="true" class="line-numbers-rows"><span></span><
 <li>custom: 返回通过stream writer记录的每一次自定义的输出</li>
 </ul>
 <p>如果是为了流式输出AI返回的结果，使用messages模式即可。</p>
+<blockquote>
+<p><strong>补充点：<code>stream_mode</code> 的全部模式与用途</strong></p>
+<p><code>stream_mode</code> 是 <strong>agent 专属参数</strong>，模型层没有——<code>model.stream()</code> 只有一个流（模型吐出的 token 增量），yield 出来的直接是 <code>AIMessageChunk</code>；agent 是个图（LangGraph），<code>stream</code> 能吐好几种东西，所以必须用 <code>stream_mode</code> 指定。</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>每次返回的内容</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>values</code>（默认）</td>
+<td>完整状态 dict（每一步的完整快照，含完整 messages）</td>
+<td>看全量状态、取最终结果；是快照不是增量，做不了打字机效果，<code>x</code> 也没有 <code>.content</code></td>
+</tr>
+<tr>
+<td><code>updates</code></td>
+<td><code>{节点名: 该节点产生的增量}</code></td>
+<td>看执行步骤：哪个节点跑了、产生了什么（工具调用、工具结果、模型回答）</td>
+</tr>
+<tr>
+<td><code>messages</code></td>
+<td><code>(token, metadata)</code>，逐 token</td>
+<td>打字机效果、实时显示模型输出</td>
+</tr>
+<tr>
+<td><code>custom</code></td>
+<td>你在节点/工具里用 stream writer 手动写出的数据</td>
+<td>推送自定义进度，如「正在查询第 3 条数据」</td>
+</tr>
+<tr>
+<td><code>debug</code></td>
+<td>调试事件（任务开始/结束、节点切换等）</td>
+<td>开发时排查问题</td>
+</tr>
+</tbody></table>
+<p>LangGraph 还支持 <code>checkpoints</code>、<code>tasks</code>，属于底层调试，<code>create_agent</code> 场景基本用不到。</p>
+<p><strong><code>updates</code> 看工具调用步骤</strong>：每次只返回该节点新增的消息，key 是节点名（<code>model</code>、<code>tools</code>）：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">for chunk in agent.stream(
+    {"messages": [HumanMessage(content="467、529的平方根是多少?")]},
+    stream_mode="updates"
+):
+    for node, data in chunk.items():
+        print(f"== 节点: {node} ==")
+        for m in data["messages"]:
+            m.pretty_print()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>轨迹形如 <code>model（决定调工具）→ tools（工具返回）→ model（最终回答）</code>，对应 key 就是 <code>model</code>/<code>tools</code>；<code>update["messages"]</code> 里只有该节点新产生的消息，不含历史。</p>
+<p>多模式可传列表，此时每次 yield <code>(mode, data)</code> 二元组：<code>for mode, data in agent.stream(..., stream_mode=["updates", "messages"])</code>。</p>
+<p><strong><code>messages</code> 模式的元组解包</strong>：<code>for token, metadata in agent.stream(..., stream_mode="messages")</code> 里的逗号是元组解包，等价于：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">for item in res:
+    token = item[0]    # AIMessageChunk 或 ToolMessageChunk：模型这次吐出的增量
+    metadata = item[1] # dict，如 {"langgraph_node": "model", "langgraph_step": 1}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+
+<p>举例，第一次迭代可能是 <code>("山东", {"langgraph_node": "model", "langgraph_step": 1})</code>。<code>metadata</code> 用来区分这条增量来自模型还是工具节点（工具节点的 content 是工具返回的内容，不是模型说的话），所以示例里才要 <code>if token.content</code> 过滤一下。如果换成默认的 <code>stream_mode="values"</code>，每次 yield 的是 dict，<code>for token, metadata in res</code> 会报错，必须写 <code>for chunk in res</code>。</p>
+<p>一句话：<code>updates</code> 看步骤，<code>messages</code> 看打字机，<code>values</code> 看完整状态，<code>custom</code> 推自己的进度，<code>debug</code> 排查问题。</p>
+</blockquote>
 <h4 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h4><p>目前为止，我们学习了：</p>
 <ul>
 <li>如何使用init_chat_model初始化模型</li>
@@ -1703,6 +1804,70 @@ print(response)<span aria-hidden="true" class="line-numbers-rows"><span></span><
 
 你刚才提到你的名字是“虎哥”。如果这是你希望我称呼你的方式，我会记住的。如果有其他偏好，随时告诉我哦！ 😊<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<p><code>pretty_print()</code> 是 LangChain 给所有消息对象自带的<strong>调试打印方法</strong>：把这条消息格式化成带标题的分块文本直接打到控制台，返回值是 <code>None</code>（不能拿它当字符串用），等价于 <code>print(message.pretty_repr())</code>。它比 <code>print(message)</code> 好在：按消息类型加标题、把工具调用和元数据分开排版、不会把整个对象 repr 糊一屏。标题里的类型来自 <code>message.type</code>（human → Human Message、ai → Ai Message、tool → Tool Message、system → System Message）。所以 <code>for message in response['messages']: message.pretty_print()</code> 就是把 agent 这次跑完的完整轨迹（提问 → 模型决定调工具 → 工具结果 → 模型最终回答）按顺序漂亮地打出来；用 <code>print(message.content)</code> 只能看到文本，工具调用参数和 role 就看不到了。</p>
+<blockquote>
+<p><strong>补充点：消息对象的结构与响应类型对照</strong></p>
+<p>消息类家族（都在 <code>langchain_core.messages</code> 里）：</p>
+<pre class="line-numbers language-none"><code class="language-none">BaseMessage（基类，所有消息的共同字段）
+├─ SystemMessage   系统提示词   type="system"
+├─ HumanMessage    用户说的话   type="human"
+├─ AIMessage       模型说的话   type="ai"
+└─ ToolMessage     工具返回的结果 type="tool"
+        ↓ 流式场景下各有一个"增量版"子类
+   AIMessageChunk / ToolMessageChunk / HumanMessageChunk / SystemMessageChunk<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p><code>Chunk</code> 是 <code>Message</code> 的<strong>子类</strong>，字段名完全一样，区别只在于 <code>content</code> 是「一小段增量」而不是完整文本，并且支持用 <code>+</code> 把多个 chunk 拼接成一条完整消息。</p>
+<p>公共字段：<code>.content</code>（正文）、<code>.type</code>、<code>.id</code>、<code>.name</code>、<code>.additional_kwargs</code>、<code>.response_metadata</code>（<code>finish_reason</code>、<code>token_usage</code>、<code>model_name</code>）。特有字段：<code>AIMessage</code> 有 <code>.tool_calls</code>（要调的工具列表，每项含 <code>name</code>/<code>args</code>/<code>id</code>）和 <code>.usage_metadata</code>；<code>ToolMessage</code> 有 <code>.tool_call_id</code>（对应哪次工具调用）和 <code>.name</code>（工具名）。</p>
+<p>四种调用的返回结构（最容易混的地方）：</p>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>返回</th>
+<th>怎么取内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>model.invoke("问题")</code></td>
+<td>一个 <code>AIMessage</code> 对象</td>
+<td><code>r.content</code></td>
+</tr>
+<tr>
+<td><code>model.stream("问题")</code></td>
+<td>迭代器，元素是 <code>AIMessageChunk</code></td>
+<td><code>for c in r: c.content</code></td>
+</tr>
+<tr>
+<td><code>agent.invoke({...})</code></td>
+<td><strong>字典</strong> <code>{"messages": [Human, AI, Tool, AI]}</code></td>
+<td><code>r["messages"][-1].content</code></td>
+</tr>
+<tr>
+<td><code>agent.stream(...)</code> 默认 values</td>
+<td>迭代器，元素是<strong>字典</strong>（完整状态）</td>
+<td><code>for s in r: s["messages"][-1].content</code></td>
+</tr>
+<tr>
+<td><code>agent.stream(..., stream_mode="messages")</code></td>
+<td>迭代器，元素是<strong>二元组</strong> <code>(token, metadata)</code></td>
+<td><code>for token, meta in r: token.content</code></td>
+</tr>
+<tr>
+<td><code>agent.stream(..., stream_mode="updates")</code></td>
+<td>迭代器，元素是<strong>字典</strong> <code>{"节点名": {...}}</code></td>
+<td>看 key</td>
+</tr>
+</tbody></table>
+<p>一句话记住：**<code>model.*</code> 直接返回消息对象，<code>agent.*</code> 外面多包了一层字典**——因为 agent 要同时返回「消息列表 + 其他状态字段」，所以必须用 dict 装。看当前变量是容器还是消息：<code>r["messages"]</code> 是把 dict 转成消息列表，<code>.content</code> 才是从消息对象里取文本；报错 <code>TypeError: 'dict' object has no attribute 'content'</code> 基本就是漏了 <code>["messages"][-1]</code>。</p>
+<p>拿不准时自查三招：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">print(type(x))              # 先看是 dict 还是某个 Message
+print(x.__class__.__mro__)  # 看继承链，确认是不是 Chunk
+x.model_dump()              # 整个对象转成 dict 打印，字段一目了然
+x.pretty_print()            # 按类型加标题排版打印，看轨迹最直观<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p><code>isinstance(x, AIMessageChunk)</code> 判断是不是流式增量；别用 <code>x == AIMessage</code>（永远 False）。</p>
+<p><strong>补充点（Python 基础）</strong>：<code>for token, metadata in res</code> 是<strong>元组解包</strong>，<code>res</code> 每次迭代给出一个二元组，等价于 <code>for item in res: token = item[0]; metadata = item[1]</code>。示例 <code>("山东", {"langgraph_node": "model", "langgraph_step": 1})</code>。values 模式下每次 yield 的是 dict，这样写会报错，必须 <code>for chunk in res</code>。</p>
+</blockquote>
 <blockquote>
 <p><strong>提示</strong>：<br>通过刚才的实现可以发现，拼接message列表可以让AI记住会话历史，产生记忆。不过手动拼接Message太麻烦了，后面我们学习如何实现自动的会话记忆功能。</p>
 </blockquote>
@@ -1815,6 +1980,16 @@ response = agent.invoke(
 
 print(response['messages'][-1].content)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<blockquote>
+<p><strong>补充点（Python 基础）：<code>[-1]</code> 是负数索引</strong></p>
+<p><code>[-1]</code> 表示取列表的<strong>最后一个元素</strong>：<code>[0]</code> 第一条、<code>[-1]</code> 最后一条、<code>[-2]</code> 倒数第二条。<code>messages[len(messages)-1]</code> 和 <code>messages[-1]</code> 等价，<code>[-1]</code> 不用先算长度，更简洁。</p>
+<p>这里 <code>response['messages']</code> 是消息列表，<code>[-1]</code> 取的就是最后一条消息，通常是模型的<strong>最终回答</strong>。列表长度不固定：</p>
+<ul>
+<li>没调工具：<code>[HumanMessage, AIMessage]</code> → <code>[-1]</code> 是那个 AIMessage</li>
+<li>调了工具：<code>[HumanMessage, AIMessage(带 tool_calls), ToolMessage, AIMessage]</code> → <code>[-1]</code> 是最后那个 AIMessage</li>
+</ul>
+<p>前面带 <code>tool_calls</code> 的 AIMessage 是模型决定调工具时的中间消息（内容可能是空的），真正要给用户看的回答在最后一条。所以统一写 <code>response['messages'][-1].content</code>，不管前面有几条。</p>
+</blockquote>
 <h3 id="提示词（Prompts）"><a href="#提示词（Prompts）" class="headerlink" title="提示词（Prompts）"></a>提示词（Prompts）</h3><p>发送给大模型的所有消息都可以称为<strong>提示词（Prompt）</strong>，它直接影响模型的输出结果<strong>。</strong></p>
 <p>其中，SystemMessage尤为重要，我们把SystemMessage称为<strong>系统提示词</strong>（<strong>System Prompt</strong>），它可以给模型设定角色和本次聊天的背景，对模型生成的内容有很大的影响。</p>
 <h4 id="系统提示词"><a href="#系统提示词" class="headerlink" title="系统提示词"></a>系统提示词</h4><p>在创建智能体时，我们可以直接设定system prompt，不必在每次发送消息时指定。</p>
@@ -2053,6 +2228,17 @@ city = response['structured_response']
 
 print(f"{city.name}位于{city.location}，是一座{city.vibe}的城市，其主要产业包括{city.economy}。")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<blockquote>
+<p><strong>补充点：模型怎么知道哪个值填哪个字段</strong></p>
+<p>整个流程是 LangChain 在背后做了两步，你不需要手动写 <code>name=</code>：</p>
+<ol>
+<li><strong>类转 Schema 发给模型</strong>：传入 <code>response_format=CapitalInfo</code> 后，LangChain 把类转成 JSON Schema 一起发给模型，大意是 <code>{"name": {"type": "string"}, "location": {"type": "string"}, "vibe": {"type": "string"}, "economy": {"type": "string"}}</code>。模型从 Schema 里看到四个字段名，才知道要填哪四个 key；<code>: str</code> 只告诉模型「这个字段填字符串」，字段名本身就是 key。</li>
+<li><strong>模型返回 JSON，Pydantic 按 key 填字段</strong>：模型返回 <code>{"name": "月宫", "location": "...", ...}</code>，LangChain 再调 <code>CapitalInfo.model_validate(这个字典)</code>，按 key 名称逐个填进字段。最后打印出来的 <code>CapitalInfo(name='月宫', ...)</code> 不是模型直接生成的，模型只生成了 JSON，对象是 Pydantic 造的。</li>
+</ol>
+<p>所以「月宫」不会被放进 <code>economy</code>：因为模型返回的 JSON 里 <code>"name": "月宫"</code> 这个 key 写的就是 <code>name</code>，模型按 Schema 的字段名填，Pydantic 按 key 匹配、按类型校验，不管语义。</p>
+<p>手动构造对象时同理：<code>CapitalInfo(name='月宫', ...)</code> 里的 <code>name=</code> 就是你指定的 key，Pydantic 只比对键名和类型。Pydantic v2 <strong>只接受关键字参数</strong>，写 <code>CapitalInfo('月宫', '...')</code> 位置传参会报 <code>TypeError</code>；少写没有默认值的字段会报 <code>ValidationError</code>。如果你写 <code>CapitalInfo(name='x', economy='月宫', ...)</code>，<code>'月宫'</code> 就真的进 <code>economy</code>，两者都是 <code>str</code>，Pydantic 不会拦——语义由你自己负责。字典/JSON 走 <code>model_validate</code> / <code>model_validate_json</code>，key 必须和字段名一致。</p>
+<p>把字段改名成 <code>aaa</code>、<code>bbbb</code> 会怎样：能跑通、不报错，但模型看到 <code>aaa</code>/<code>bbbb</code> 不知道填什么，只能按顺序猜，可能把名字和位置填反。<strong>字段名本身就是给模型看的语义提示</strong>，改掉等于删提示。补救办法是用 <code>Field(description="城市的名字")</code>，<code>description</code> 也会写进 Schema，相当于给模型每个字段加一句填写提示；但不如直接把名字起对省事。</p>
+</blockquote>
 <h4 id="总结-1"><a href="#总结-1" class="headerlink" title="总结"></a>总结</h4><p>本节我们主要学习了：</p>
 <ul>
 <li>什么是提示词</li>
@@ -2194,6 +2380,23 @@ class WeatherInput(BaseModel):
         description="Include 5-day forecast"
     )<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<blockquote>
+<p><strong>补充点：<code>Literal</code> 是什么</strong></p>
+<p><code>Literal</code> 是 <code>typing</code> 里的类型，用来限定「这个字段只能取列出的几个值之一」，相当于一个枚举：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from typing import Literal
+
+units: Literal["celsius", "fahrenheit"] = Field(
+    default="celsius",
+    description="Temperature unit preference"
+)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<ul>
+<li>字段只能填 <code>"celsius"</code> 或 <code>"fahrenheit"</code>，填 <code>"kelvin"</code> 会直接报 <code>ValidationError</code>；普通 <code>str</code> 什么字符串都收。</li>
+<li>不传该字段时用 <code>default="celsius"</code>。</li>
+<li>在工具入参/结构化输出场景，LangChain 会把 Schema 写成 <code>"enum": ["celsius", "fahrenheit"]</code> 发给模型，模型只能从这两个值里选，约束比 <code>str</code> 强得多。</li>
+<li><code>Literal</code> 里的值必须是字面量（如 <code>"celsius"</code>、<code>1</code>、<code>True</code>），不能用变量。</li>
+</ul>
+</blockquote>
 <p>定义工具，使用定义的模型来约束入参：</p>
 <pre class="line-numbers language-Python" data-language="Python"><code class="language-Python"># 定义一个查询天气的tool
 @tool(args_schema=WeatherInput)
@@ -2506,6 +2709,33 @@ Reference(title='蒸蚌什么梗 - 抖音', url='https://www.douyin.com/search/%
 </tr>
 </tbody></table>
 <p>接下来，我们先学习LangChain中的短期记忆管理。</p>
+<h5 id="短期记忆-vs-长期记忆（是不是关了-Agent-就没了？）"><a href="#短期记忆-vs-长期记忆（是不是关了-Agent-就没了？）" class="headerlink" title="短期记忆 vs 长期记忆（是不是关了 Agent 就没了？）"></a>短期记忆 vs 长期记忆（是不是关了 Agent 就没了？）</h5><p>常见疑问：<strong>「短期记忆是整个会话中的记忆吗？即使我关闭 Agent，再打开也还在吗？」</strong></p>
+<p>答案取决于用哪种 checkpointer：</p>
+<table>
+<thead>
+<tr>
+<th>存储方式</th>
+<th>关掉 Agent（进程重启）后还在吗</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不传 checkpointer</td>
+<td>不在</td>
+<td>一次调用无状态，messages 不会自动留</td>
+</tr>
+<tr>
+<td><code>InMemorySaver</code></td>
+<td>不在</td>
+<td>存在内存里，进程一结束就清空</td>
+</tr>
+<tr>
+<td><code>SqliteSaver</code> / <code>PostgresSaver</code> 等持久化 checkpointer</td>
+<td><strong>在</strong></td>
+<td>落在本地文件/数据库，重启后同一 <code>thread_id</code> 继续对话</td>
+</tr>
+</tbody></table>
+<p>所以「短期」指的是<strong>同一会话（同一个 <code>thread_id</code>）内的对话历史</strong>，不是指「一直在内存里」。<br>只要 checkpointer 是持久化的（例如 SqliteSaver），进程重启、重新 <code>create_agent(checkpointer=saver)</code> 后，用相同的 <code>thread_id</code> 就能接着聊——这时的记忆其实已经跨会话了。</p>
 <h4 id="短期记忆"><a href="#短期记忆" class="headerlink" title="短期记忆"></a>短期记忆</h4><p>由于<strong>短期记忆</strong>通常生命周期是当前会话，所以我们也可以称为<strong>会话记忆</strong>。Agent的会话记忆通常包含三部分：</p>
 <ul>
 <li>对话历史</li>
@@ -2600,7 +2830,7 @@ uv add langgraph-checkpoint-sqlite<span aria-hidden="true" class="line-numbers-r
 from langgraph.checkpoint.sqlite import SqliteSaver
 
 # 初始化checkpointer
-checkpointer = SqliteSaver(sqlite3.connect("checkpoint.db", check_same_thread=False))
+checkpointer = SqliteSaver(sqlite3.connect("checkpoint.db", check_same_thread=False))  # check_same_thread=False：允许其他线程共用这个sqlite连接（默认True时跨线程用会报错）
 # 自动建表
 checkpointer.setup()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
@@ -2611,6 +2841,25 @@ agent = create_agent(
     checkpointer=checkpointer,
 )<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<blockquote>
+<p><strong>补充点：用 SqliteSaver 需要先建好本地数据库吗？</strong></p>
+<p><strong>不用提前建库</strong>。<code>sqlite3.connect("checkpoint.db")</code> 的文件第一次运行会自动创建（sqlite3 是 Python 标准库，不用额外装数据库服务），<br>再调用 <code>checkpointer.setup()</code> 自动建表。所以你本地只要有个可写目录，传入一个文件名路径即可，<code>.db</code> 文件就是一个本地单文件数据库，<br>随时能用任意 SQLite 工具打开查看。</p>
+<ul>
+<li>需要先安装包：<code>pip install langgraph-checkpoint-sqlite</code>（用异步的 <code>AsyncSqliteSaver</code> 时再装 <code>aiosqlite</code>）</li>
+<li>多线程下要带 <code>check_same_thread=False</code>（原代码里已有）</li>
+<li>用 <code>with SqliteSaver.from_conn_string("checkpoints.db") as saver:</code> 的写法可自动管理连接的关闭</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>补充点：<code>check_same_thread=False</code> 是什么意思？</strong></p>
+<p>它是 <code>sqlite3.connect()</code> 的一个开关，管的是「<strong>同一个连接能不能被别的线程用</strong>」。</p>
+<ul>
+<li>**默认 <code>True</code>**：sqlite3 规定「一个连接只能在创建它的那个线程里用」，别的线程一用就抛<br><code>sqlite3.ProgrammingError: SQLite objects created in a thread can only be used in that same thread.</code></li>
+<li>**设 <code>False</code>**：关掉这个限制，同一个连接可以被多线程共用（自己负责加锁 / 排队，不要并发写）。</li>
+<li><strong>为什么要设</strong>：LangGraph 的 Agent Server / 异步调用会在不同线程（线程池）里摸这个 checkpointer —— 建连接在主线程，用它的可能在别的线程 → 不加就报错。</li>
+<li>它不是「没错了」的意思：<code>False</code> 只是把线程检查去掉，并发写 SQLite 仍要自己做好串行化。</li>
+</ul>
+</blockquote>
 <h4 id="记忆管理策略"><a href="#记忆管理策略" class="headerlink" title="记忆管理策略"></a>记忆管理策略</h4><p>由于会话记忆要保存会话的历史，并且在调用LLM时携带历史消息列表。而当会话越来越长时，历史消息就可能超过LLM的上下文限制。例如，DeepSeek的上下文不能超过128K.</p>
 <p>一旦会话历史超过上下文窗口，就会出现上下文丢失的情况，从而导致丢失记忆。而且即便不丢失，太长的上下文容易让模型出现“注意力分散”问题，模型的响应速度、回答质量会大大降低。</p>
 <p>未来解决这一问题，通常有以下几种手段：</p>
@@ -2650,7 +2899,7 @@ checkpointer = InMemorySaver()
 middleware = SummarizationMiddleware(
     model="deepseek-chat",
     trigger=("messages", 3), #  触发时机，当消息数超过3时，进行总结
-    keep=("messages", 1) #  保留的会话数，超过2条
+    keep=("messages", 1) #  在触发摘要压缩后，保留最近 1 条原始消息不参与摘要，其余更早的消息会被压缩成一段摘要文本。
 )<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
 <p>注意这里SummarizationMiddleware的参数（详细内容参考官网链接：<a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langchain/middleware/built-in#summarization">summarization</a>）：</p>
@@ -3102,6 +3351,29 @@ agent = create_agent(
 <li>LangGraph会自动托管Agent的记忆，因此代码中<strong>不用自己添加checkpointer！</strong></li>
 <li>LangGraph<strong>自带Restful的API接口</strong>，我们只要定义好Agent就可以，其它不用管</li>
 </ul>
+<p><strong>补充点：说「LangGraph 自动托管记忆」，到底用的什么方式？（内存还是持久化？）</strong></p>
+<p>这里「不用自己加 checkpointer」是因为<strong>部署方式换了</strong>——<code>langgraph dev</code> 起了 Agent Server，<br>checkpointer 由服务端统一管理，存在<strong>服务器自己那一层</strong>，不再由你的 agent 代码指定。它<strong>不是纯内存</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>部署方式</th>
+<th>状态存在哪</th>
+<th>存续性</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>langgraph dev</code>（本地开发服务器）</td>
+<td>内存 + 持久化到当前目录的 <code>.langgraph_api</code> 目录（pickle 到本地磁盘）</td>
+<td><strong>重启后还在</strong>（本地磁盘）</td>
+</tr>
+<tr>
+<td><code>langgraph up</code> / 云端部署</td>
+<td>PostgreSQL</td>
+<td>持久</td>
+</tr>
+</tbody></table>
+<p>也就是说，<code>langgraph dev</code> 的「in-memory」指的是跑在单进程内、不依赖 Docker/Postgres，<br>但 checkpoint 会落盘到 <code>.langgraph_api</code> 目录，<strong>进程重启后同一个 <code>thread_id</code> 的会话还在</strong>。<br>与之对照：不部署、直接用 <code>create_agent(...)</code> 裸跑时，不传 checkpointer 就<strong>完全没有记忆</strong>，两者不要混。</p>
+<p>（延伸：<code>langgraph dev</code> 的部署方式是给开发/调试用的；若要自定义 FastAPI 服务端，就得像后面<br>「添加Checkpointer」一节那样，自己给 Agent 挂 <code>SqliteSaver</code>。）</p>
 </blockquote>
 <h4 id="本地部署-1"><a href="#本地部署-1" class="headerlink" title="本地部署"></a>本地部署</h4><p>我们使用LangGraph命令行在本地部署，所以要先安装LangGraph的依赖。</p>
 <p>使用uv安装：</p>
@@ -3140,6 +3412,21 @@ agent = create_agent(
 <p>LangGraph提供了基于RestFull的完整的服务端API接口，可以访问<a target="_blank" rel="noopener" href="http://127.0.0.1:2024/docs%E6%9F%A5%E7%9C%8B%E3%80%82%E6%8E%A5%E4%B8%8B%E6%9D%A5%EF%BC%8C%E4%BD%A0%E5%B0%B1%E5%8F%AF%E4%BB%A5%E8%87%AA%E5%B7%B1%E5%BC%80%E5%8F%91%E5%89%8D%E7%AB%AF%EF%BC%8C%E4%B8%8E%E8%BF%99%E4%BA%9B%E6%8E%A5%E5%8F%A3%E5%AF%B9%E6%8E%A5%E4%BA%86%E3%80%82%E3%80%82">http://127.0.0.1:2024/docs查看。接下来，你就可以自己开发前端，与这些接口对接了。。</a></p>
 <p>当然，LangGraph也支持Docker部署方案，可参考以下链接：</p>
 <p>🔗 <a target="_blank" rel="noopener" href="https://docs.langchain.com/langsmith/deploy-with-control-plane#step-2-build-docker-image">Deploy with control plane - Docs by LangChain</a></p>
+<blockquote>
+<p><strong>补充点：<code>langgraph up</code> 自己有一个 PostgreSQL？能换成我的吗？</strong></p>
+<ol>
+<li><p><strong>自带</strong>：<code>langgraph up</code> 用 Docker 起一套「生产版」栈——API server + <strong>PostgreSQL</strong> + Redis 三个容器（默认访问 <a href="http://localhost:8123，PostgreSQL">http://localhost:8123，PostgreSQL</a> 默认端口 5432）。checkpoint、thread、assistant、store 都存进 PostgreSQL，Redis 只做实时流推送、不存业务数据。</p>
+</li>
+<li><p><strong>可以换</strong>：命令行传 <code>--postgres-uri</code> 即可指向你自己的数据库（不传就是它自带的那个 Local database 容器）：</p>
+<pre class="line-numbers language-Bash" data-language="Bash"><code class="language-Bash">uv run langgraph up --postgres-uri "postgresql://user:password@host:5432/dbname"<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<p><code>langgraph.json</code> 里还可以加 <code>checkpointer.backend</code> 选后端，可选 <code>default</code>（PostgreSQL）、<code>mongo</code>、<code>custom</code>。</p>
+</li>
+<li><p><strong>都是持久化</strong>：<code>langgraph dev</code> 存内存 + 落盘到当前目录 <code>.langgraph_api</code> 目录；<code>langgraph up</code> 存 PostgreSQL。进程重启后 thread 都还在。</p>
+</li>
+</ol>
+<p>对照：<code>langgraph dev</code> 是开发用的轻量单进程服务（不依赖 Docker / PostgreSQL），<code>langgraph up</code> 是本地起一整套 Docker 化的生产栈。</p>
+</blockquote>
 <h4 id="LangSmith-Studio测试"><a href="#LangSmith-Studio测试" class="headerlink" title="LangSmith Studio测试"></a>LangSmith Studio测试</h4><p>由于我们部署时配置了LangSmith，所以可以直接访问LangSmith提供的调试GUI界面：</p>
 <p><a target="_blank" rel="noopener" href="https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024">https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024</a></p>
 <p>这里可以非常方便的调试我们的Agent，查看我们Agent的运行细节：</p>
@@ -3148,6 +3435,17 @@ agent = create_agent(
 <p>可以直接在界面中测试：</p>
 <img src="/medias/loading.gif" data-original="/2026/12/22/langchain-he-langgraph-ru-men-dao-shi-zhan/img_PjAObxPPbo.png" width="600">
 
+<blockquote>
+<p><strong>补充点：代码里没写 <code>content=[{"type": "image", "url": "xxx"}]</code>，为什么在界面里传张图片 AI 就能看图了？</strong></p>
+<p>因为<strong>图片不是你这个 Agent 代码发给模型的，是 Studio 界面帮你拼好 message 发进来的</strong>。</p>
+<ul>
+<li>你在界面上传图片后，LangSmith Studio 会把它拼成一条<strong>多模态消息</strong>——就是 langchain_core 的 <code>HumanMessage</code>，<code>content</code> 是一个列表：<br><code>[{"type": "text", "text": "..."}, {"type": "image_url", "image_url": {"url": "https://..."}}]</code>（或 base64 的 data URL）——<br>然后走 <code>POST /threads/{id}/runs</code> 的 <code>input</code> 字段交给 Agent Server。</li>
+<li>Agent 的输入 <code>messages</code> 本来就来自 <code>request.input</code>，Agent 代码只是把这个 <code>messages</code> 原样交给模型（<code>create_agent</code> 里 model 直接接收这些 content blocks）。</li>
+<li>模型（这里是 qwen3.5-plus 这个多模态模型）读到的消息里 <strong>content 已经是列表</strong>，它自己就懂 <code>image_url</code> 这种块 → 所以就「自动看了」。</li>
+<li><strong>换你自己写代码调用时，就必须自己拼这个列表</strong>：<code>agent.invoke({"messages": [{"role": "user", "content": [{"type": "text", "text": "..."}, {"type": "image_url", "image_url": {"url": "..."}}]}]})</code>。代码里没写，是因为那条 message 不是代码拼的。</li>
+</ul>
+<p>顺便：我们自己的前端也不会用 Studio——后面「实战开发」就是自己写文件上传接口 + 拼多模态消息（先传 OSS，再把 url 放进 message 里）。</p>
+</blockquote>
 <p>也可以查看详细的调用过程：</p>
 <img src="/medias/loading.gif" data-original="/2026/12/22/langchain-he-langgraph-ru-men-dao-shi-zhan/img_R08Ab9F1xo.png" width="600">
 
@@ -3478,11 +3776,11 @@ async def search_recipes(prompt: str, image: str, thread_id: str):
             stream_mode="messages"
         ):
             if isinstance(chunk, AIMessageChunk) and chunk.content:
-                yield chunk.content
+                yield chunk.content  # yield：把这段文字「逐个交出去」，函数变成生成器 —— 外面用 for ... in 就能一段段拿到
 
     except Exception as e:
         logger.error(f"\n[错误]: {str(e)}")
-        yield "信息检索失败，试试看手动输入食物列表？"
+        yield "信息检索失败，试试看手动输入食物列表？"  # yield 同样把这句话交出去
 
 # 清空会话
 def clear_messages(thread_id: str):
@@ -3524,6 +3822,58 @@ def get_messages(thread_id: str) -&gt; list[dict[str, str]]:
 
     return result<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<blockquote>
+<p><strong>补充点：<code>yield</code> 是什么？</strong></p>
+<p><code>yield</code> 是 Python 里做<strong>生成器（generator）</strong>的关键字。函数里一出现 <code>yield</code>，这个函数就不再是「跑完返回一个值」，而是「<strong>每 yield 一次就交出一个值，然后暂停，等下次再接着往下走</strong>」。</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">def gen():
+    yield 1   # 交出一个 1，然后暂停在这个位置
+    yield 2   # 下次调用时从这里继续
+
+for x in gen():   # 每次迭代拿到一个 yield 出来的值 → 打印 1、2
+    print(x)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<ul>
+<li>和 <code>return</code> 的区别：<code>return</code> 一次性结束函数、只能返回值一次；<code>yield</code> 可以 <code>yield</code> 很多次，函数状态（局部变量、执行到哪行）都保留着，下次接着从 <code>yield</code> 下一行跑。</li>
+<li>这里 <code>search_recipes()</code> 就是 async generator：外面 <code>StreamingResponse(search_recipes(...))</code> 把这个生成器一点点读出来，每 <code>yield chunk.content</code> 就发给前端一段 → <strong>打字机式流式输出</strong>。</li>
+<li>最后那句 <code>yield "信息检索失败..."</code> 是例外时也要 <code>yield</code> 一句话给前端，不然前端什么也收不到。</li>
+<li>注意：加了 <code>yield</code> 的函数<strong>调用时并不会立刻执行</strong>，要等它被 <code>for</code>/<code>async for</code>/<code>StreamingResponse</code> 迭代才会跑。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>补充点：一定要用 Sqlite 数据库吗？有了它就能持久化了吗？</strong></p>
+<p><strong>不一定非用 Sqlite</strong>，checkpointer 是个接口，有多个实现可换：</p>
+<table>
+<thead>
+<tr>
+<th>checkpointer</th>
+<th>存在哪</th>
+<th>重启服务后还在吗</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>InMemorySaver</code></td>
+<td>进程内存</td>
+<td>不在（重启就清空）</td>
+</tr>
+<tr>
+<td><code>SqliteSaver</code></td>
+<td>本地 <code>.db</code> 文件</td>
+<td>在</td>
+</tr>
+<tr>
+<td><code>PostgresSaver</code></td>
+<td>PostgreSQL</td>
+<td>在</td>
+</tr>
+</tbody></table>
+<ul>
+<li>想「重启不丢」→ 必须用<strong>持久化的</strong>（SqliteSaver / PostgresSaver 等），用 <code>InMemorySaver</code> 一关进程就没了。</li>
+<li><strong>换了 SqliteSaver 就自动持久化了吗 → 是的</strong>，但要两步都做：<code>SqliteSaver(sqlite3.connect(...))</code> 建连接 + <code>checkpointer.setup()</code> 建表。</li>
+<li>「切换会话」不丢靠的是 **<code>thread_id</code>**：同一 thread_id 的历史都在同一个 db 里，不同 thread_id 是不同会话，各自独立（不是持久化本身帮你记住会话切换）。</li>
+<li>只要 <code>.db</code> 文件在（路径别写到临时目录），<strong>重启服务后同一 thread_id 的对话历史还在</strong>；<code>checkpointer.delete_thread(thread_id)</code> 才会清掉。</li>
+<li>跨多机部署就别用 Sqlite（单机文件），用 PostgresSaver。</li>
+</ul>
+</blockquote>
 <h5 id="完善接口"><a href="#完善接口" class="headerlink" title="完善接口"></a>完善接口</h5><p>然后，修改chat.py文件，导入<code>agents.personal_cheif</code>中的三个方法，完善接口：</p>
 <pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from fastapi import APIRouter
 from app.models.schemas import ChatRequest
@@ -3556,7 +3906,6 @@ async def clear_chat_messages(thread_id: str):
 <img src="/medias/loading.gif" data-original="/2026/12/22/langchain-he-langgraph-ru-men-dao-shi-zhan/img_NJdsbKTuJo.png" width="600">
 
 <h1 id="第3章-Agent进阶"><a href="#第3章-Agent进阶" class="headerlink" title="第3章. Agent进阶"></a>第3章. Agent进阶</h1><p>ambient</p>
-<p>📁 <a target="_blank" rel="noopener" href="https://my.feishu.cn/wiki/SzinwOofOi1UG5kS9N4cWw5fngd">第3章. Agent进阶</a></p>
 <h2 id="第1节-Runtime"><a href="#第1节-Runtime" class="headerlink" title="第1节. Runtime"></a>第1节. Runtime</h2><p>LangChain 的 <code>create_agent</code> 底层运行在 LangGraph Runtime 之上。Runtime 可以理解为 Agent 每次执行时拿到的“运行环境”，其中与数据管理最相关的三个部分是：</p>
 <ul>
 <li><code>Context</code>：本次调用需要的静态身份和依赖。</li>
@@ -3653,6 +4002,15 @@ class UserContext:
 <p>说明：</p>
 <blockquote>
 <p>定义UserContext类就是一个<code>context_schema</code> ，作用是给 Context 提供明确的数据结构。<code>frozen=True</code> 不是 LangChain 的硬性要求，但能表达“运行内不可修改”的设计意图。</p>
+</blockquote>
+<blockquote>
+<p><strong>补充点（Python 基础）：<code>@dataclass(frozen=True)</code> 是什么意思？</strong></p>
+<p>两个装饰，合起来 = 「自动生成构造方法 + 创建后锁死不让改」。</p>
+<ul>
+<li>**<code>@dataclass</code>**：自动生成 <code>__init__</code> / <code>__repr__</code> / <code>__eq__</code>，你只写字段，不用自己写 <code>def __init__(self, user_id, tenant_id): self.user_id = user_id ...</code>。</li>
+<li><strong><code>frozen=True</code><strong>：创建后</strong>不能再给字段赋值</strong>——<code>user.user_id = "x"</code> 会抛 <code>FrozenInstanceError</code>；同时对象可哈希（能放进 set / 当 dict 的 key）。想“改”只能重新造一个对象：<code>UserContext(user_id="u002", tenant_id=user.tenant_id)</code>。</li>
+</ul>
+<p>注意 <code>frozen</code> 只管「字段不能重新赋值」，不深管里面的可变对象（如 <code>c.lst.append(...)</code> 不被拦）。</p>
 </blockquote>
 <h4 id="在Tool中使用Context"><a href="#在Tool中使用Context" class="headerlink" title="在Tool中使用Context"></a>在Tool中使用Context</h4><p>在tool中，我们可以添加runtime参数，然后利用<code>runtime.context</code>来访问Context：</p>
 <pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain.tools import tool, ToolRuntime
@@ -3919,35 +4277,7 @@ Successfully updated agent state
 </ul>
 <p>所以，定位Store中的一条数据，需要两部分信息：<code>namespace + key</code>，其中<code>namespace</code>是一个元组，而<code>key</code>则是普通字符串。</p>
 <p>例如，在多租户的在线教育Agent，我们要记录每个用户的学习偏好，namespace和key分别可以采用下面的组织方式。</p>
-<table>
-<thead>
-<tr>
-<th><strong>namespace</strong></th>
-<th><strong>key</strong></th>
-<th><strong>value</strong></th>
-</tr>
-</thead>
-<tbody><tr>
-<td>( <br> “heima_platform”, <br> “school_a”, <br> “u001” <br> )</td>
-<td>“learning_preferences”</td>
-<td>{“内容顺序”:”先写代码，再解释原理”}</td>
-</tr>
-<tr>
-<td></td>
-<td>“coding_preferences”</td>
-<td>{“代码风格”:”简洁但要有注释”}</td>
-</tr>
-<tr>
-<td>( <br> “heima_platform”, <br> “school_a”, <br> “u002” <br> )</td>
-<td>“learning_preferences”</td>
-<td>{“…”:”…”}</td>
-</tr>
-<tr>
-<td></td>
-<td>“coding_preferences”</td>
-<td>{“…”:”…”}</td>
-</tr>
-</tbody></table>
+<p><img src="/medias/loading.gif" data-original="/2026/12/22/langchain-he-langgraph-ru-men-dao-shi-zhan/image-20261228130145519.png" alt="image-20261228130145519"></p>
 <p>由于Store的结构是固定的<code>namespace + key -&gt; json文档</code>的格式，所以无需我们定义结构，我们只要确定好自己要用的namespace和key，就可以直接使用。</p>
 <pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">namespace = (
     "heima_platform",  # 黑马程序员平台
@@ -4024,6 +4354,21 @@ def get_learning_preferences(
 
     return f"当前学习偏好：{item.value}"<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<blockquote>
+<p><strong>补充点（Python 基础）：<code>dict(item.value) if item else {}</code> 是什么意思？</strong></p>
+<p>一个带兜底的取值写法：**item 有值就 <code>dict(item.value)</code> 转成字典，item 是 None（或空）就返回 <code>{}</code>**。</p>
+<ul>
+<li><code>dict(item.value)</code>：把 <code>item.value</code> 转成 dict。因为 <code>store.get()</code> 查不到时返回 <code>None</code>，此时 <code>item.value</code> 会报 <code>AttributeError</code>，所以要先判空。</li>
+<li><code>if item else {}</code> 是<strong>三元表达式</strong>：item 为真（非 None、非空）走前面的表达式，否则走 <code>{}</code>。</li>
+<li>等价于：</li>
+</ul>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">if item:
+    preferences = dict(item.value)
+else:
+    preferences = {}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>目的：第一次存偏好时 Store 里还没有这条数据 → 拿个空字典，才能 <code>preferences[name] = value</code> 往里加；已有数据就拿到原有偏好再补写，避免覆盖掉之前存的。</p>
+</blockquote>
 <h4 id="给agent添加store"><a href="#给agent添加store" class="headerlink" title="给agent添加store"></a>给agent添加store</h4><p>创建agent时需要指定store：</p>
 <pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain.agents import create_agent
 from langgraph.checkpoint.memory import InMemorySaver
@@ -4124,7 +4469,7 @@ for message in result["messages"]:
     message.pretty_print()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
 <p>输出结果：</p>
-<pre class="line-numbers language-Markdown" data-language="Markdown"><code class="language-Markdown">================================ Human Message =================================
+<pre class="line-numbers language-none"><code class="language-none">================================ Human Message =================================
 
 langchain如何实现结构化输出？
 ================================== Ai Message ==================================
@@ -4152,250 +4497,208 @@ Name: get_learning_preferences
 ### 1. 最常用：`with_structured_output()`
 
 ```python
-
 from pydantic import BaseModel, Field
-
 from langchain_openai import ChatOpenAI
 
 class Person(BaseModel):
-
     """从文本中抽取的人物信息"""
-
     name: str = Field(description="姓名")
-
     age: int = Field(description="年龄")
-
     hobbies: list[str] = Field(default_factory=list, description="爱好列表")
 
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 
 structured_llm = llm.with_structured_output(Person)   # 关键一步
-
 result = structured_llm.invoke("张三今年 28 岁，喜欢爬山和摄影。")
 
 print(result)              # Person(name='张三', age=28, hobbies=['爬山', '摄影'])
-
 print(result.age, type(result.age))   # 28 &lt;class 'int'&gt;，已经是 Python 对象了
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+```
 
-<p>想同时拿到原始消息和解析错误（调试、埋点用）：</p>
-<pre class="line-numbers language-python" data-language="python"><code class="language-python">
-structured_llm <span class="token operator">=</span> llm<span class="token punctuation">.</span>with_structured_output<span class="token punctuation">(</span>Person<span class="token punctuation">,</span> include_raw<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span>
+想同时拿到原始消息和解析错误（调试、埋点用）：
 
-out <span class="token operator">=</span> structured_llm<span class="token punctuation">.</span>invoke<span class="token punctuation">(</span><span class="token string">"张三今年 28 岁"</span><span class="token punctuation">)</span>
+```python
+structured_llm = llm.with_structured_output(Person, include_raw=True)
+out = structured_llm.invoke("张三今年 28 岁")
+out["raw"]             # AIMessage
+out["parsed"]          # Person 对象（失败时为 None）
+out["parsing_error"]   # None 或 ValidationError
+```
 
-out<span class="token punctuation">[</span><span class="token string">"raw"</span><span class="token punctuation">]</span>             <span class="token comment"># AIMessage</span>
+换底层模式（不同模型走不同能力）：
 
-out<span class="token punctuation">[</span><span class="token string">"parsed"</span><span class="token punctuation">]</span>          <span class="token comment"># Person 对象（失败时为 None）</span>
+```python
+llm.with_structured_output(Person, method="function_calling")   # 默认，走工具调用
+llm.with_structured_output(Person, method="json_mode")          # 走 response_format=json_object
+llm.with_structured_output(Person, method="json_schema", strict=True)  # OpenAI 严格模式
+```
 
-out<span class="token punctuation">[</span><span class="token string">"parsing_error"</span><span class="token punctuation">]</span>   <span class="token comment"># None 或 ValidationError</span>
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+不想要 Pydantic，也可以用 `TypedDict` 或 JSON Schema：
 
-<p>换底层模式（不同模型走不同能力）：</p>
-<pre class="line-numbers language-python" data-language="python"><code class="language-python">
-llm<span class="token punctuation">.</span>with_structured_output<span class="token punctuation">(</span>Person<span class="token punctuation">,</span> method<span class="token operator">=</span><span class="token string">"function_calling"</span><span class="token punctuation">)</span>   <span class="token comment"># 默认，走工具调用</span>
+```python
+from typing import TypedDict
 
-llm<span class="token punctuation">.</span>with_structured_output<span class="token punctuation">(</span>Person<span class="token punctuation">,</span> method<span class="token operator">=</span><span class="token string">"json_mode"</span><span class="token punctuation">)</span>          <span class="token comment"># 走 response_format=json_object</span>
+class Movie(TypedDict):
+    title: str
+    year: int
 
-llm<span class="token punctuation">.</span>with_structured_output<span class="token punctuation">(</span>Person<span class="token punctuation">,</span> method<span class="token operator">=</span><span class="token string">"json_schema"</span><span class="token punctuation">,</span> strict<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span>  <span class="token comment"># OpenAI 严格模式</span>
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+structured_llm = llm.with_structured_output(Movie)
+```
 
-<p>不想要 Pydantic，也可以用 <code>TypedDict</code> 或 JSON Schema：</p>
-<pre class="line-numbers language-python" data-language="python"><code class="language-python">
-<span class="token keyword">from</span> typing <span class="token keyword">import</span> TypedDict
+### 2. 放进 LCEL 链里
 
-<span class="token keyword">class</span> <span class="token class-name">Movie</span><span class="token punctuation">(</span>TypedDict<span class="token punctuation">)</span><span class="token punctuation">:</span>
+```python
+from langchain_core.prompts import ChatPromptTemplate
 
-    title<span class="token punctuation">:</span> <span class="token builtin">str</span>
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "你是信息抽取助手。"),
+    ("human", "{text}")
+])
 
-    year<span class="token punctuation">:</span> <span class="token builtin">int</span>
+chain = prompt | structured_llm          # 输出直接是 Person 对象
+chain.invoke({"text": "李四 35 岁，爱好下棋、跑步"})
+```
 
-structured_llm <span class="token operator">=</span> llm<span class="token punctuation">.</span>with_structured_output<span class="token punctuation">(</span>Movie<span class="token punctuation">)</span>
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+### 3. 传统解析器方案（`PydanticOutputParser`）
 
-<h3 id="2-放进-LCEL-链里"><a href="#2-放进-LCEL-链里" class="headerlink" title="2. 放进 LCEL 链里"></a>2. 放进 LCEL 链里</h3><pre class="line-numbers language-python" data-language="python"><code class="language-python">
-<span class="token keyword">from</span> langchain_core<span class="token punctuation">.</span>prompts <span class="token keyword">import</span> ChatPromptTemplate
+老项目/不支持工具调用的模型走这条路：
 
-prompt <span class="token operator">=</span> ChatPromptTemplate<span class="token punctuation">.</span>from_messages<span class="token punctuation">(</span><span class="token punctuation">[</span>
+```python
+from langchain_core.output_parsers import PydanticOutputParser
 
-    <span class="token punctuation">(</span><span class="token string">"system"</span><span class="token punctuation">,</span> <span class="token string">"你是信息抽取助手。"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+parser = PydanticOutputParser(pydantic_object=Person)
 
-    <span class="token punctuation">(</span><span class="token string">"human"</span><span class="token punctuation">,</span> <span class="token string">"{text}"</span><span class="token punctuation">)</span>
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "按指定 JSON 格式回答。\n{format_instructions}"),
+    ("human", "{text}")
+]).partial(format_instructions=parser.get_format_instructions())
 
-<span class="token punctuation">]</span><span class="token punctuation">)</span>
+chain = prompt | llm | parser
+chain.invoke({"text": "张三 28 岁，爱好爬山、摄影"})
+```
 
-chain <span class="token operator">=</span> prompt <span class="token operator">|</span> structured_llm          <span class="token comment"># 输出直接是 Person 对象</span>
+要流式输出部分 JSON 字段，用 `JsonOutputParser`：
 
-chain<span class="token punctuation">.</span>invoke<span class="token punctuation">(</span><span class="token punctuation">{</span><span class="token string">"text"</span><span class="token punctuation">:</span> <span class="token string">"李四 35 岁，爱好下棋、跑步"</span><span class="token punctuation">}</span><span class="token punctuation">)</span>
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+```python
+from langchain_core.output_parsers import JsonOutputParser
+parser = JsonOutputParser(pydantic_object=Person)
+for chunk in (prompt | llm | parser).stream({"text": "..."}):
+    print(chunk)      # 逐步吐出不完整的 dict
+```
 
-<h3 id="3-传统解析器方案（PydanticOutputParser）"><a href="#3-传统解析器方案（PydanticOutputParser）" class="headerlink" title="3. 传统解析器方案（PydanticOutputParser）"></a>3. 传统解析器方案（<code>PydanticOutputParser</code>）</h3><p>老项目/不支持工具调用的模型走这条路：</p>
-<pre class="line-numbers language-python" data-language="python"><code class="language-python">
-<span class="token keyword">from</span> langchain_core<span class="token punctuation">.</span>output_parsers <span class="token keyword">import</span> PydanticOutputParser
+### 4. Agent 的结构化输出
 
-parser <span class="token operator">=</span> PydanticOutputParser<span class="token punctuation">(</span>pydantic_object<span class="token operator">=</span>Person<span class="token punctuation">)</span>
+```python
+from langchain.agents import create_agent
 
-prompt <span class="token operator">=</span> ChatPromptTemplate<span class="token punctuation">.</span>from_messages<span class="token punctuation">(</span><span class="token punctuation">[</span>
+agent = create_agent(model=llm, tools=[], response_format=Person)
+agent.invoke({"messages": [("user", "张三 28 岁，爱好爬山")]})
+# 结果在 result["structured_response"]
+```
 
-    <span class="token punctuation">(</span><span class="token string">"system"</span><span class="token punctuation">,</span> <span class="token string">"按指定 JSON 格式回答。\n{format_instructions}"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+## 二、原理讲解
 
-    <span class="token punctuation">(</span><span class="token string">"human"</span><span class="token punctuation">,</span> <span class="token string">"{text}"</span><span class="token punctuation">)</span>
+**1. `with_structured_output()` 到底做了什么**
 
-<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">.</span>partial<span class="token punctuation">(</span>format_instructions<span class="token operator">=</span>parser<span class="token punctuation">.</span>get_format_instructions<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+它本质是个 Runnable 包装器，把「模型调用 + 结果解析」打包成一个 `Runnable[输入, BaseModel]`。内部流程是：
 
-chain <span class="token operator">=</span> prompt <span class="token operator">|</span> llm <span class="token operator">|</span> parser
-
-chain<span class="token punctuation">.</span>invoke<span class="token punctuation">(</span><span class="token punctuation">{</span><span class="token string">"text"</span><span class="token punctuation">:</span> <span class="token string">"张三 28 岁，爱好爬山、摄影"</span><span class="token punctuation">}</span><span class="token punctuation">)</span>
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<p>要流式输出部分 JSON 字段，用 <code>JsonOutputParser</code>：</p>
-<pre class="line-numbers language-python" data-language="python"><code class="language-python">
-<span class="token keyword">from</span> langchain_core<span class="token punctuation">.</span>output_parsers <span class="token keyword">import</span> JsonOutputParser
-
-parser <span class="token operator">=</span> JsonOutputParser<span class="token punctuation">(</span>pydantic_object<span class="token operator">=</span>Person<span class="token punctuation">)</span>
-
-<span class="token keyword">for</span> chunk <span class="token keyword">in</span> <span class="token punctuation">(</span>prompt <span class="token operator">|</span> llm <span class="token operator">|</span> parser<span class="token punctuation">)</span><span class="token punctuation">.</span>stream<span class="token punctuation">(</span><span class="token punctuation">{</span><span class="token string">"text"</span><span class="token punctuation">:</span> <span class="token string">"..."</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
-
-    <span class="token keyword">print</span><span class="token punctuation">(</span>chunk<span class="token punctuation">)</span>      <span class="token comment"># 逐步吐出不完整的 dict</span>
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h3 id="4-Agent-的结构化输出"><a href="#4-Agent-的结构化输出" class="headerlink" title="4. Agent 的结构化输出"></a>4. Agent 的结构化输出</h3><pre class="line-numbers language-python" data-language="python"><code class="language-python">
-<span class="token keyword">from</span> langchain<span class="token punctuation">.</span>agents <span class="token keyword">import</span> create_agent
-
-agent <span class="token operator">=</span> create_agent<span class="token punctuation">(</span>model<span class="token operator">=</span>llm<span class="token punctuation">,</span> tools<span class="token operator">=</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">,</span> response_format<span class="token operator">=</span>Person<span class="token punctuation">)</span>
-
-agent<span class="token punctuation">.</span>invoke<span class="token punctuation">(</span><span class="token punctuation">{</span><span class="token string">"messages"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token punctuation">(</span><span class="token string">"user"</span><span class="token punctuation">,</span> <span class="token string">"张三 28 岁，爱好爬山"</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">}</span><span class="token punctuation">)</span>
-
-<span class="token comment"># 结果在 result["structured_response"]</span>
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h2 id="二、原理讲解"><a href="#二、原理讲解" class="headerlink" title="二、原理讲解"></a>二、原理讲解</h2><p><strong>1. <code>with_structured_output()</code> 到底做了什么</strong></p>
-<p>它本质是个 Runnable 包装器，把「模型调用 + 结果解析」打包成一个 <code>Runnable[输入, BaseModel]</code>。内部流程是：</p>
-<pre class="line-numbers language-none"><code class="language-none">
+```
 Pydantic 模型 → model_json_schema() → JSON Schema
-
     → 绑定为工具（bind_tools）/ 塞进 prompt 的 format_instructions
-
     → 调模型 → 解析返回值 → Pydantic 校验 → 返回对象
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+```
 
-<p><strong>2. 三条实现路径的区别</strong></p>
-<table>
-<thead>
-<tr>
-<th>模式</th>
-<th>底层机制</th>
-<th>特点</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>function_calling</code></td>
-<td>把 schema 变成一个 tool，<code>tool_choice</code> 强制调用，再从 <code>tool_calls[0].args</code> 取参数</td>
-<td>最稳，主流模型都支持；不支持工具调用的模型用不了</td>
-</tr>
-<tr>
-<td><code>json_mode</code></td>
-<td>设 <code>response_format={"type":"json_object"}</code>，同时把格式说明注入 prompt，最后把文本 parse 成 JSON</td>
-<td>兼容性好，但<strong>格式全靠 prompt 保证</strong>，需要自己兜底解析失败</td>
-</tr>
-<tr>
-<td><code>json_schema</code> / <code>strict=True</code></td>
-<td>用厂商原生的结构化输出（受约束解码）</td>
-<td>约束最强，几乎不会格式出错，但不是所有模型/网关支持</td>
-</tr>
-</tbody></table>
-<p><strong>3. 相比 Parser 方案的核心差别</strong></p>
-<p><code>PydanticOutputParser</code> 是「文本后处理」：模型自由生成 → 抽 JSON → 校验，格式正确率取决于 prompt 质量，失败会抛 <code>OutputParserException</code>，要靠 <code>OutputParserException</code> + 重试（如 <code>with_retry</code>）兜。<code>with_structured_output</code> 是「生成时约束」：模型在工具调用/受约束解码阶段就被 schema 限制，基本不用写重试逻辑，所以现在优先用它。</p>
-<p><strong>4. 实践要点</strong></p>
+**2. 三条实现路径的区别**
+
+| 模式 | 底层机制 | 特点 |
+|---|---|---|
+| `function_calling` | 把 schema 变成一个 tool，`tool_choice` 强制调用，再从 `tool_calls[0].args` 取参数 | 最稳，主流模型都支持；不支持工具调用的模型用不了 |
+| `json_mode` | 设 `response_format={"type":"json_object"}`，同时把格式说明注入 prompt，最后把文本 parse 成 JSON | 兼容性好，但**格式全靠 prompt 保证**，需要自己兜底解析失败 |
+| `json_schema` / `strict=True` | 用厂商原生的结构化输出（受约束解码） | 约束最强，几乎不会格式出错，但不是所有模型/网关支持 |
+
+**3. 相比 Parser 方案的核心差别**
+
+`PydanticOutputParser` 是「文本后处理」：模型自由生成 → 抽 JSON → 校验，格式正确率取决于 prompt 质量，失败会抛 `OutputParserException`，要靠 `OutputParserException` + 重试（如 `with_retry`）兜。`with_structured_output` 是「生成时约束」：模型在工具调用/受约束解码阶段就被 schema 限制，基本不用写重试逻辑，所以现在优先用它。
+
+**4. 实践要点**
+
+- `Field(description=...)` 是效果的命脉，字段语义、枚举取值范围、必填与否都要在 description 里写清楚。
+- 嵌套模型会展开成 `$defs`，层级别太深，否则部分模型会解析失败。
+- 用 `include_raw=True` 观测 `parsing_error`，出问题时先看原始 `args` 是否符合 schema。
+- 流式：`with_structured_output` 只在整个对象完成后才吐值；要逐字段流式就用 `JsonOutputParser`。
+- 模型兼容性先测：不支持 tool calling 的模型，`function_calling` 会直接报错，退到 `json_mode` 或解析器方案。
+
+需要我再展开哪一块？比如自带的 Pydantic 校验失败后自动重试，或者嵌套模型/枚举的写法。<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<h3 id="总结-2"><a href="#总结-2" class="headerlink" title="总结"></a>总结</h3><ol>
+<li><p><strong>Context（运行时上下文）</strong></p>
 <ul>
-<li><code>Field(description=...)</code> 是效果的命脉，字段语义、枚举取值范围、必填与否都要在 description 里写清楚。</li>
-<li>嵌套模型会展开成 <code>$defs</code>，层级别太深，否则部分模型会解析失败。</li>
-<li>用 <code>include_raw=True</code> 观测 <code>parsing_error</code>，出问题时先看原始 <code>args</code> 是否符合 schema。</li>
-<li>流式：<code>with_structured_output</code> 只在整个对象完成后才吐值；要逐字段流式就用 <code>JsonOutputParser</code>。</li>
-<li>模型兼容性先测：不支持 tool calling 的模型，<code>function_calling</code> 会直接报错，退到 <code>json_mode</code> 或解析器方案。</li>
+<li>通过<code>runtime.context</code>访问</li>
+<li>用于传递用户ID、配置参数等</li>
+<li>生命周期是一次调用</li>
+<li>存储方式：基于内存</li>
 </ul>
-<p>需要我再展开哪一块？比如自带的 Pydantic 校验失败后自动重试，或者嵌套模型/枚举的写法。</p>
-<pre class="line-numbers language-none"><code class="language-none">
-### 总结
+</li>
+<li><p><strong>State（短期记忆）</strong></p>
+<ul>
+<li>通过<code>runtime.state</code>参数访问</li>
+<li>用于保存会话历史消息、对话状态、计数等临时信息</li>
+<li>生命周期是当前会话</li>
+<li>存储方式：可以是InMemorySaver、也可以是数据库</li>
+</ul>
+</li>
+<li><p><strong>Store（长期记忆）</strong></p>
+<ul>
+<li>通过<code>runtime.store</code>访问</li>
+<li>用于拓展知识、用户偏好等信息</li>
+<li>生命周期跨越多个会话</li>
+<li>支持InMemoryStore和数据库存储</li>
+</ul>
+</li>
+</ol>
+<hr>
+<p><strong>更多资源</strong>:</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langchain/runtime">LangChain官方文档 - Runtime</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langchain/long-term-memory">LangChain官方文档 - Long-term Memory</a></li>
+<li><a target="_blank" rel="noopener" href="https://langchain-ai.github.io/langgraph/concepts/store/">LangGraph Store文档</a></li>
+</ul>
+<h2 id="第2节-Middleware"><a href="#第2节-Middleware" class="headerlink" title="第2节. Middleware"></a>第2节. Middleware</h2><p><strong>Middleware</strong>，也就是<strong>中间件</strong>，是一种控制Agent内部运行过程的技术，它在智能体运行的各个过程中预留钩子（hook），方便我们嵌入自定义操作。</p>
+<p>Agent的默认执行流程和中间件嵌入钩子的对比如图：</p>
+<img src="/medias/loading.gif" data-original="/2026/12/22/langchain-he-langgraph-ru-men-dao-shi-zhan/img_SevXbTGBxo.png" width="600">
 
-1. **Context（运行时上下文）**
-   - 通过`runtime.context`访问
-   - 用于传递用户ID、配置参数等
-   - 生命周期是一次调用
-   - 存储方式：基于内存
+<p><strong>Agent核心执行循环</strong></p>
+<img src="/medias/loading.gif" data-original="/2026/12/22/langchain-he-langgraph-ru-men-dao-shi-zhan/img_PopUbJldVo.png" width="600">
 
-2. **State（短期记忆）**
-   - 通过`runtime.state`参数访问
-   - 用于保存会话历史消息、对话状态、计数等临时信息
-   - 生命周期是当前会话
-   - 存储方式：可以是InMemorySaver、也可以是数据库
-
-3. **Store（长期记忆）**
-   - 通过`runtime.store`访问
-   - 用于拓展知识、用户偏好等信息
-   - 生命周期跨越多个会话
-   - 支持InMemoryStore和数据库存储
-
----
-
-**更多资源**:
-
-- [LangChain官方文档 - Runtime](https://docs.langchain.com/oss/python/langchain/runtime)
-- [LangChain官方文档 - Long-term Memory](https://docs.langchain.com/oss/python/langchain/long-term-memory)
-- [LangGraph Store文档](https://langchain-ai.github.io/langgraph/concepts/store/)
-
-## 第2节. Middleware
-
-**Middleware**，也就是**中间件**，是一种控制Agent内部运行过程的技术，它在智能体运行的各个过程中预留钩子（hook），方便我们嵌入自定义操作。
-
-Agent的默认执行流程和中间件嵌入钩子的对比如图：
-
-&lt;img src="Langchain和LangGraph入门到实战/img_SevXbTGBxo.png" width="600"&gt;
-
-**Agent核心执行循环**
-
-&lt;img src="Langchain和LangGraph入门到实战/img_PopUbJldVo.png" width="600"&gt;
-
-**Agent核心执行循环**
-
-基于Middleware可以实现各种高级功能，比如：
-
-- **拦截和修改请求** - 在模型调用前后对输入输出进行处理
-- **实现PII脱敏** - 自动检测和脱敏敏感个人信息
-- **会话摘要管理** - 当对话过长时自动压缩历史消息
-- **人工审核机制** - 在执行危险操作前等待人工确认
-- **动态模型选择** - 根据运行时条件选择不同的模型
-- **自定义状态管理** - 扩展Agent状态以跟踪额外信息
-
-Middleware可以自己定义，也可以使用LangChain预定义好的。
-
-### 预定义中间件（Prebuilt Middleware）
-
-LangChain提供了多种预置中间件，可以直接使用。完整内置Middleware列表可以参考官方文档：
-
-🔗 [Prebuilt middleware - Docs by LangChain](https://docs.langchain.com/oss/python/langchain/middleware/built-in)
-
-我们会以其中的3个为例来介绍预定义中间件的用法：
-
-- PIIMiddleware
-- ModelFallbackMiddleware
-- HumanInTheLoopMiddleware
-
-#### PIIMiddleware - 个人信息脱敏
-
-PIIMiddleware是一种预定义的wrap_model_call中间件，可以在调用模型前后自动检测并脱敏输入、输出消息中的个人身份信息（PII），如邮箱、电话号码、身份证号等。
-
-其中，PII的脱敏处理策略有四种：
-
-- `'block'` - 抛出异常
-- `'redact'` - 用 [REDACTED_{PII_TYPE}] 来替代
-- `'mask'` - 关键信息采用**掩码 (例如., `****-****-****-1234`)
-- `'hash'` - 用哈希值来替换
-
-示例：
-
-```Python
-from langchain.messages import HumanMessage
+<p><strong>Agent核心执行循环</strong></p>
+<p>基于Middleware可以实现各种高级功能，比如：</p>
+<ul>
+<li><strong>拦截和修改请求</strong> - 在模型调用前后对输入输出进行处理</li>
+<li><strong>实现PII脱敏</strong> - 自动检测和脱敏敏感个人信息</li>
+<li><strong>会话摘要管理</strong> - 当对话过长时自动压缩历史消息</li>
+<li><strong>人工审核机制</strong> - 在执行危险操作前等待人工确认</li>
+<li><strong>动态模型选择</strong> - 根据运行时条件选择不同的模型</li>
+<li><strong>自定义状态管理</strong> - 扩展Agent状态以跟踪额外信息</li>
+</ul>
+<p>Middleware可以自己定义，也可以使用LangChain预定义好的。</p>
+<h3 id="预定义中间件（Prebuilt-Middleware）"><a href="#预定义中间件（Prebuilt-Middleware）" class="headerlink" title="预定义中间件（Prebuilt Middleware）"></a>预定义中间件（Prebuilt Middleware）</h3><p>LangChain提供了多种预置中间件，可以直接使用。完整内置Middleware列表可以参考官方文档：</p>
+<p>🔗 <a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langchain/middleware/built-in">Prebuilt middleware - Docs by LangChain</a></p>
+<p>我们会以其中的3个为例来介绍预定义中间件的用法：</p>
+<ul>
+<li>PIIMiddleware</li>
+<li>ModelFallbackMiddleware</li>
+<li>HumanInTheLoopMiddleware</li>
+</ul>
+<h4 id="PIIMiddleware-个人信息脱敏"><a href="#PIIMiddleware-个人信息脱敏" class="headerlink" title="PIIMiddleware - 个人信息脱敏"></a>PIIMiddleware - 个人信息脱敏</h4><p>PIIMiddleware是一种预定义的wrap_model_call中间件，可以在调用模型前后自动检测并脱敏输入、输出消息中的个人身份信息（PII），如邮箱、电话号码、身份证号等。</p>
+<p>其中，PII的脱敏处理策略有四种：</p>
+<ul>
+<li><code>'block'</code> - 抛出异常</li>
+<li><code>'redact'</code> - 用 [REDACTED_{PII_TYPE}] 来替代</li>
+<li><code>'mask'</code> - 关键信息采用**掩码 (例如., <code>****-****-****-1234</code>)</li>
+<li><code>'hash'</code> - 用哈希值来替换</li>
+</ul>
+<p>示例：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain.messages import HumanMessage
 from langchain.agents import create_agent
 from langchain.agents.middleware import PIIMiddleware
 
@@ -4430,7 +4733,7 @@ response = agent_with_builtin_middleware.invoke({
     ]
 })
 for m in response['messages']:
-    m.pretty_print()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+    m.pretty_print()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
 <p>由于手机号的处理策略是block，所以运行时会抛出异常：</p>
 <img src="/medias/loading.gif" data-original="/2026/12/22/langchain-he-langgraph-ru-men-dao-shi-zhan/img_ZRsebqjbvo.png" width="600">
@@ -5641,7 +5944,7 @@ Name: add
 - √467 ≈ 21.61018278497431
 - 两者相加 ≈ 44.61018278497431<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
-<h3 id="总结-2"><a href="#总结-2" class="headerlink" title="总结"></a>总结</h3><ol>
+<h3 id="总结-3"><a href="#总结-3" class="headerlink" title="总结"></a>总结</h3><ol>
 <li><p><strong>MCP是什么</strong></p>
 <ul>
 <li>开放协议，标准化LLM应用获取工具的方式</li>
@@ -6502,7 +6805,6 @@ def try_rag(query: str):
 <li><strong>第2节. RAG Agent</strong>: 核心关注如何利用LangChain构建RAG Agent，实现<strong>在线阶段</strong>的知识检索和问答，并通过优化手段提高回答的准确度</li>
 <li><strong>第3节. RAG评估</strong>: 核心是RAG系统的健康指标，如何利用工具去<strong>评估</strong>RAG系统的能力</li>
 </ul>
-<p>📁 <a target="_blank" rel="noopener" href="https://my.feishu.cn/wiki/B1d1wOnMOiQFKpkAU9rca2ainJh">第4章. Agentic RAG</a></p>
 <h2 id="第1节-RAG-Agent"><a href="#第1节-RAG-Agent" class="headerlink" title="第1节 RAG Agent"></a>第1节 RAG Agent</h2><p>大型语言模型（LLMs）功能强大，但存在几个关键局限性：</p>
 <ul>
 <li>知识局限性：模型的回答都来自于训练数据，对于完全未接触过的专业领域，无法给出正确的答案</li>
@@ -7316,7 +7618,7 @@ for chunk in chunks:
 <li><code>split_text</code>方法只接收字符串，返回值一定是<code>list[Document]</code>。</li>
 </ul>
 </blockquote>
-<h5 id="总结-3"><a href="#总结-3" class="headerlink" title="总结"></a>总结</h5><p>没有绝对正确的文档切分方式，一定要根据具体文档来具体判断。</p>
+<h5 id="总结-4"><a href="#总结-4" class="headerlink" title="总结"></a>总结</h5><p>没有绝对正确的文档切分方式，一定要根据具体文档来具体判断。</p>
 <p>如果你采用了MinerU这样的文本加载器，由于其输出的格式通常是Markdown，有严谨的文档结构，那我的建议切分方式是：</p>
 <ul>
 <li>优先采用Markdown的<strong>文档结构切分</strong>，不仅语义完整度高，而且还能记住自己所处的章节</li>
@@ -7845,7 +8147,7 @@ for doc, score in results:
   "type": "Document"
 }<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
-<h4 id="总结-4"><a href="#总结-4" class="headerlink" title="总结"></a>总结</h4><p><strong>知识库构建核心组件：</strong></p>
+<h4 id="总结-5"><a href="#总结-5" class="headerlink" title="总结"></a>总结</h4><p><strong>知识库构建核心组件：</strong></p>
 <table>
 <thead>
 <tr>
@@ -8739,7 +9041,7 @@ for doc in chunks:
   "type": "Document"
 }<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
-<h5 id="总结-5"><a href="#总结-5" class="headerlink" title="总结"></a>总结</h5><p>没有绝对正确的文档切分方式，一定要根据具体文档来具体判断。</p>
+<h5 id="总结-6"><a href="#总结-6" class="headerlink" title="总结"></a>总结</h5><p>没有绝对正确的文档切分方式，一定要根据具体文档来具体判断。</p>
 <p>如果你采用了MinerU这样的文本加载器，由于其输出的格式通常是Markdown，有严谨的文档结构，那我的建议切分方式是：</p>
 <ul>
 <li>优先采用Markdown的<strong>文档结构切分</strong>，不仅语义完整度高，而且还能记住自己所处的章节</li>
@@ -9249,7 +9551,7 @@ for i, doc in enumerate(retrieved_docs):
 <h5 id="其它Retriever"><a href="#其它Retriever" class="headerlink" title="其它Retriever"></a>其它Retriever</h5><p>其它只要能根据query查询文档的数据源都可以称为Retriever，当然需要LangChain支持才可以。</p>
 <p>具体LangChain的支持列表参考官网：</p>
 <p><a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/integrations/retrievers">https://docs.langchain.com/oss/python/integrations/retrievers</a></p>
-<h4 id="总结-6"><a href="#总结-6" class="headerlink" title="总结"></a>总结</h4><p><strong>知识库构建核心组件：</strong></p>
+<h4 id="总结-7"><a href="#总结-7" class="headerlink" title="总结"></a>总结</h4><p><strong>知识库构建核心组件：</strong></p>
 <table>
 <thead>
 <tr>
@@ -11002,7 +11304,7 @@ cross-encoder完成,耗时:106.04550002608448ms~
 ==============================AI Message==============================
 《给教师的建议》是**苏霍姆林斯基**（苏联著名教育家）所著的经典教育著作。他的教育思想强调个性全面和谐发展，其著作被誉为“活的教育学”。<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
-<h4 id="总结-7"><a href="#总结-7" class="headerlink" title="总结"></a>总结</h4><h5 id="RAG两种架构对比"><a href="#RAG两种架构对比" class="headerlink" title="RAG两种架构对比"></a>RAG两种架构对比</h5><table>
+<h4 id="总结-8"><a href="#总结-8" class="headerlink" title="总结"></a>总结</h4><h5 id="RAG两种架构对比"><a href="#RAG两种架构对比" class="headerlink" title="RAG两种架构对比"></a>RAG两种架构对比</h5><table>
 <thead>
 <tr>
 <th>维度</th>
@@ -12143,7 +12445,7 @@ RAGAS 评估报告
 <li>想要了解更多 Milvus 的索引信息，可以参考官方文档：<a target="_blank" rel="noopener" href="https://milvus.io/docs/zh/index-explained.md">Index Explained | Milvus Documentation</a></li>
 </ul>
 </blockquote>
-<h4 id="总结-8"><a href="#总结-8" class="headerlink" title="总结"></a>总结</h4><p>Milvus 是面向向量检索的数据库。除了向量之外，它也可以保存字符串、数字、数组等普通字段，并支持对这些字段创建索引和进行条件过滤。</p>
+<h4 id="总结-9"><a href="#总结-9" class="headerlink" title="总结"></a>总结</h4><p>Milvus 是面向向量检索的数据库。除了向量之外，它也可以保存字符串、数字、数组等普通字段，并支持对这些字段创建索引和进行条件过滤。</p>
 <p>Milvus的概念与MySQL很相似：</p>
 <ul>
 <li>MySQL 使用 Table 组织数据，Milvus 使用 Collection；</li>
@@ -13487,7 +13789,6 @@ results = cross_encoder_hybrid_search(query, 'h2 like "%教育的功能%"')<span
 <li>LangGraph中常见的WorkFlow形式</li>
 <li>培养LangGraph思维模式</li>
 </ol>
-<p>📁 <a target="_blank" rel="noopener" href="https://my.feishu.cn/wiki/MBmawTsqeiEVu6kntrWcDUXTnId">第5章. LangGraph</a></p>
 <h2 id="第1节-基本概念和入门"><a href="#第1节-基本概念和入门" class="headerlink" title="第1节. 基本概念和入门"></a>第1节. 基本概念和入门</h2><h3 id="基本概念-1"><a href="#基本概念-1" class="headerlink" title="基本概念"></a>基本概念</h3><p>正如前面所述，LangGraph中包含的核心组件有：</p>
 <ul>
 <li><strong>状态（State）</strong>：整个工作流中流转的数据</li>
@@ -15664,7 +15965,7 @@ for message in result['messages']:
 是个天气不错的日子，气温也很舒适，适合外出活动。不过具体的气温和状况可能会随时间变化，建议出门前再留意一下实时天气预报哦。<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
 <p>可以看到，在历史消息中并不包含子图的消息。</p>
-<h3 id="总结-9"><a href="#总结-9" class="headerlink" title="总结"></a>总结</h3><h5 id="六种编排模式速查"><a href="#六种编排模式速查" class="headerlink" title="六种编排模式速查"></a>六种编排模式速查</h5><table>
+<h3 id="总结-10"><a href="#总结-10" class="headerlink" title="总结"></a>总结</h3><h5 id="六种编排模式速查"><a href="#六种编排模式速查" class="headerlink" title="六种编排模式速查"></a>六种编排模式速查</h5><table>
 <thead>
 <tr>
 <th>模式</th>
@@ -16959,7 +17260,7 @@ r4 = app.invoke(
             <br>
             
                 &nbsp;<i class="fas fa-chart-area"></i>&nbsp;站点总字数:&nbsp;<span
-                        class="white-color">1466.5k</span>
+                        class="white-color">1471.3k</span>
             
             
             
