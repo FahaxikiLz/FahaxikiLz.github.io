@@ -4562,7 +4562,7 @@ for message in result["messages"]:
 
 输出结果：
 
-```Markdown
+````
 ================================ Human Message =================================
 
 langchain如何实现结构化输出？
@@ -4591,95 +4591,66 @@ Name: get_learning_preferences
 ### 1. 最常用：`with_structured_output()`
 
 ```python
-
 from pydantic import BaseModel, Field
-
 from langchain_openai import ChatOpenAI
 
 class Person(BaseModel):
-
     """从文本中抽取的人物信息"""
-
     name: str = Field(description="姓名")
-
     age: int = Field(description="年龄")
-
     hobbies: list[str] = Field(default_factory=list, description="爱好列表")
 
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 
 structured_llm = llm.with_structured_output(Person)   # 关键一步
-
 result = structured_llm.invoke("张三今年 28 岁，喜欢爬山和摄影。")
 
 print(result)              # Person(name='张三', age=28, hobbies=['爬山', '摄影'])
-
 print(result.age, type(result.age))   # 28 <class 'int'>，已经是 Python 对象了
-
 ```
 
 想同时拿到原始消息和解析错误（调试、埋点用）：
 
 ```python
-
 structured_llm = llm.with_structured_output(Person, include_raw=True)
-
 out = structured_llm.invoke("张三今年 28 岁")
-
 out["raw"]             # AIMessage
-
 out["parsed"]          # Person 对象（失败时为 None）
-
 out["parsing_error"]   # None 或 ValidationError
-
 ```
 
 换底层模式（不同模型走不同能力）：
 
 ```python
-
 llm.with_structured_output(Person, method="function_calling")   # 默认，走工具调用
-
 llm.with_structured_output(Person, method="json_mode")          # 走 response_format=json_object
-
 llm.with_structured_output(Person, method="json_schema", strict=True)  # OpenAI 严格模式
-
 ```
 
 不想要 Pydantic，也可以用 `TypedDict` 或 JSON Schema：
 
 ```python
-
 from typing import TypedDict
 
 class Movie(TypedDict):
-
     title: str
-
     year: int
 
 structured_llm = llm.with_structured_output(Movie)
-
 ```
 
 ### 2. 放进 LCEL 链里
 
 ```python
-
 from langchain_core.prompts import ChatPromptTemplate
 
 prompt = ChatPromptTemplate.from_messages([
-
     ("system", "你是信息抽取助手。"),
-
     ("human", "{text}")
-
 ])
 
 chain = prompt | structured_llm          # 输出直接是 Person 对象
-
 chain.invoke({"text": "李四 35 岁，爱好下棋、跑步"})
-
 ```
 
 ### 3. 传统解析器方案（`PydanticOutputParser`）
@@ -4687,51 +4658,36 @@ chain.invoke({"text": "李四 35 岁，爱好下棋、跑步"})
 老项目/不支持工具调用的模型走这条路：
 
 ```python
-
 from langchain_core.output_parsers import PydanticOutputParser
 
 parser = PydanticOutputParser(pydantic_object=Person)
 
 prompt = ChatPromptTemplate.from_messages([
-
     ("system", "按指定 JSON 格式回答。\n{format_instructions}"),
-
     ("human", "{text}")
-
 ]).partial(format_instructions=parser.get_format_instructions())
 
 chain = prompt | llm | parser
-
 chain.invoke({"text": "张三 28 岁，爱好爬山、摄影"})
-
 ```
 
 要流式输出部分 JSON 字段，用 `JsonOutputParser`：
 
 ```python
-
 from langchain_core.output_parsers import JsonOutputParser
-
 parser = JsonOutputParser(pydantic_object=Person)
-
 for chunk in (prompt | llm | parser).stream({"text": "..."}):
-
     print(chunk)      # 逐步吐出不完整的 dict
-
 ```
 
 ### 4. Agent 的结构化输出
 
 ```python
-
 from langchain.agents import create_agent
 
 agent = create_agent(model=llm, tools=[], response_format=Person)
-
 agent.invoke({"messages": [("user", "张三 28 岁，爱好爬山")]})
-
 # 结果在 result["structured_response"]
-
 ```
 
 ## 二、原理讲解
@@ -4741,13 +4697,9 @@ agent.invoke({"messages": [("user", "张三 28 岁，爱好爬山")]})
 它本质是个 Runnable 包装器，把「模型调用 + 结果解析」打包成一个 `Runnable[输入, BaseModel]`。内部流程是：
 
 ```
-
 Pydantic 模型 → model_json_schema() → JSON Schema
-
     → 绑定为工具（bind_tools）/ 塞进 prompt 的 format_instructions
-
     → 调模型 → 解析返回值 → Pydantic 校验 → 返回对象
-
 ```
 
 **2. 三条实现路径的区别**
@@ -4771,7 +4723,7 @@ Pydantic 模型 → model_json_schema() → JSON Schema
 - 模型兼容性先测：不支持 tool calling 的模型，`function_calling` 会直接报错，退到 `json_mode` 或解析器方案。
 
 需要我再展开哪一块？比如自带的 Pydantic 校验失败后自动重试，或者嵌套模型/枚举的写法。
-```
+````
 
 ### 总结
 
