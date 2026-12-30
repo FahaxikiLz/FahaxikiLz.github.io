@@ -380,21 +380,21 @@
                 
                 <div class="post-date info-break-policy">
                     <i class="far fa-calendar-check fa-fw"></i>更新日期:&nbsp;&nbsp;
-                    2026-12-28
+                    2026-12-29
                 </div>
                 
 
                 
                 <div class="info-break-policy">
                     <i class="far fa-file-word fa-fw"></i>文章字数:&nbsp;&nbsp;
-                    166.3k
+                    160.9k
                 </div>
                 
 
                 
                 <div class="info-break-policy">
                     <i class="far fa-clock fa-fw"></i>阅读时长:&nbsp;&nbsp;
-                    671 分
+                    646 分
                 </div>
                 
 
@@ -4738,6 +4738,31 @@ for m in response['messages']:
 <p>由于手机号的处理策略是block，所以运行时会抛出异常：</p>
 <img src="/medias/loading.gif" data-original="/2026/12/22/langchain-he-langgraph-ru-men-dao-shi-zhan/img_ZRsebqjbvo.png" width="600">
 
+<blockquote>
+<p><strong>补充点：<code>PIIMiddleware("phone_number")</code> 为什么报 <code>Unknown PII type</code>？内置只认哪几种？</strong></p>
+<p>这个版本的内置 detector 只有 <strong>5 种</strong>：<code>email</code>、<code>credit_card</code>、<code>ip</code>、<code>mac_address</code>、<code>url</code>——**没有 <code>phone_number</code>**。<br>直接写 <code>PIIMiddleware("phone_number")</code> 会抛：</p>
+<pre class="line-numbers language-Plain" data-language="Plain"><div class="caption"><span>Text</span></div><code class="language-Plain">ValueError: Unknown PII type: phone_number. Must be one of ['email', 'credit_card', 'ip', 'mac_address', 'url'] or provide a custom detector.<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<p>所以手机号得自己给正则，用 <code>detector=</code> 参数（示例里就是这么写的）：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">PIIMiddleware(
+    "phone_number",                                  # 类型名随便起，只要传了 detector
+    detector=r"(?:\+?\d{1,3}[\s.-]?)?(?:...)?\d{3,4}[\s.-]?\d{4}",   # 自定义正则
+    strategy="block",
+)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<ul>
+<li>给了 <code>detector</code>（正则字符串 / 可调用）就走你自己的，type 名只当标签用。</li>
+<li>自检一下能不能检出：<code>from langchain.agents.middleware.pii import detect_email; detect_email("我的邮箱是 test@example.com")</code>。</li>
+<li><strong>坑</strong>：有的 langchain 版本里内置 <code>email</code> 的正则把转义写成了双反斜杠（<code>r"\\b...@...\\.\..."</code>），结果 <code>detect_email("我的邮箱是 test@example.com")</code> 返回 <code>[]</code> —— 永远不匹配。碰到这种情况就自己写 detector：<br><code>detector=r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"</code>（别用 <code>\b</code>，中文紧挨着也匹配）。</li>
+</ul>
+<p><strong><code>strategy="mask"</code> 对 email 长什么样？</strong> 只掩掉域名部分：<code>test@****.com</code>（不是把整个邮箱都打星号）。</p>
+<p><strong><code>apply_to_input=False, apply_to_output=True</code> 是什么意思？</strong> 两段各管一边：</p>
+<ul>
+<li><code>apply_to_input=True</code> → 处理「用户 → 模型」这段（模型看到的是脱敏后的）；</li>
+<li><code>apply_to_output=True</code> → 处理「模型 → 返回给用户」这段。</li>
+</ul>
+<p>所以 <code>apply_to_input=True</code> 时 <code>res["messages"]</code> 里的 <code>HumanMessage</code> 还是原始对象（看不到 <code>[REDACTED_...]</code> 是正常的，脱敏只发生在送给模型的那份上）；<code>mask</code> 是<strong>原地改对象</strong>，所以看得到。</p>
+</blockquote>
 <h4 id="ModelFallbackMiddleware"><a href="#ModelFallbackMiddleware" class="headerlink" title="ModelFallbackMiddleware"></a>ModelFallbackMiddleware</h4><p>ModelFallbackMiddleware的作用是在模型调用失败时给出降级处理方案。可以在创建时设置多个模型，如果主模型调用失败，会自动调用备用模型。</p>
 <p>示例：</p>
 <pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain.agents.middleware import ModelFallbackMiddleware
@@ -4965,6 +4990,36 @@ Tool Calls:
 <pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">{'messages': [HumanMessage(content='帮我查看邮件', additional_kwargs={}, response_metadata={}, id='4789c241-2bb1-4967-9c72-6e9e9c2badba'), AIMessage(content='好的，我来帮您查看邮件。', additional_kwargs={'refusal': None, 'reasoning_content': 'The user wants me to check their inbox emails.'}, response_metadata={'token_usage': {'completion_tokens': 40, 'prompt_tokens': 350, 'total_tokens': 390, 'completion_tokens_details': {'accepted_prediction_tokens': None, 'audio_tokens': None, 'reasoning_tokens': 10, 'rejected_prediction_tokens': None}, 'prompt_tokens_details': {'audio_tokens': None, 'cached_tokens': 128}, 'prompt_cache_hit_tokens': 128, 'prompt_cache_miss_tokens': 222}, 'model_provider': 'deepseek', 'model_name': 'deepseek-flash', 'system_fingerprint': 'aeb56401ca74e127821c4f9126dcb669', 'id': '23781ca5-7d4e-4b78-910a-f449b3618198', 'finish_reason': 'tool_calls', 'logprobs': None}, id='lc_run--01a09db4-4afd-78e1-b263-a54f9af92152-0', tool_calls=[{'name': 'check_inbox', 'args': {}, 'id': 'call_00_4WL5I7w9viEAreOLay7x1772', 'type': 'tool_call'}], invalid_tool_calls=[], usage_metadata={'input_tokens': 350, 'output_tokens': 40, 'total_tokens': 390, 'input_token_details': {'cache_read': 128}, 'output_token_details': {'reasoning': 10}}), ToolMessage(content="[{'subject': '周末见个面？', 'content': '\\n                嗨 虎哥，\\n                我下周会去城里，不知道我们有没有机会一起喝杯咖啡？\\n\\n                祝好，简\\n            ', 'from': 'jane@itcast.cn', 'status': 'unread'}, {'subject': '周五会议', 'content': '\\n                嗨 虎哥，\\n                非常抱歉，我周五的会议无法准时参加了，能不能重新安排个时间？\\n\\n                祝好，小李\\n            ', 'from': 'lixiaolong@itcast.cn', 'status': 'checked'}]", name='check_inbox', id='a7f64e97-4a74-4fdb-9092-8249c1757fbc', tool_call_id='call_00_4WL5I7w9viEAreOLay7x1772'), AIMessage(content='您的收件箱中有 2 封邮件，内容如下：\n\n**1. 周末见个面？**（未读）\n- 发件人：jane@itcast.cn\n- 内容：简说她下周会去城里，想问问有没有机会一起喝杯咖啡。\n\n**2. 周五会议**（已读）\n- 发件人：lixiaolong@itcast.cn\n- 内容：小李说很抱歉，他周五的会议无法准时参加，希望能重新安排个时间。\n\n需要我帮您回复哪一封邮件吗？', additional_kwargs={'refusal': None, 'reasoning_content': 'Let me summarize the emails for the user.'}, response_metadata={'token_usage': {'completion_tokens': 130, 'prompt_tokens': 540, 'total_tokens': 670, 'completion_tokens_details': {'accepted_prediction_tokens': None, 'audio_tokens': None, 'reasoning_tokens': 9, 'rejected_prediction_tokens': None}, 'prompt_tokens_details': {'audio_tokens': None, 'cached_tokens': 384}, 'prompt_cache_hit_tokens': 384, 'prompt_cache_miss_tokens': 156}, 'model_provider': 'deepseek', 'model_name': 'deepseek-flash', 'system_fingerprint': 'aeb56401ca74e127821c4f9126dcb669', 'id': '31aa19bf-42df-4a85-9cee-3c711e4f660f', 'finish_reason': 'stop', 'logprobs': None}, id='lc_run--01a09db4-4e65-7442-8d0e-d0bc7b62bcc0-0', tool_calls=[], invalid_tool_calls=[], usage_metadata={'input_tokens': 540, 'output_tokens': 130, 'total_tokens': 670, 'input_token_details': {'cache_read': 384}, 'output_token_details': {'reasoning': 9}}), HumanMessage(content='帮我回复Jane，很高兴她能来，问问她具体见面时间', additional_kwargs={}, response_metadata={}, id='9c98dfc1-b364-40aa-9df0-7c2b19b92081'), AIMessage(content='好的，我来帮您回复 Jane。', additional_kwargs={'refusal': None, 'reasoning_content': 'I need to reply to Jane. Let me send an email.'}, response_metadata={'token_usage': {'completion_tokens': 143, 'prompt_tokens': 668, 'total_tokens': 811, 'completion_tokens_details': {'accepted_prediction_tokens': None, 'audio_tokens': None, 'reasoning_tokens': 13, 'rejected_prediction_tokens': None}, 'prompt_tokens_details': {'audio_tokens': None, 'cached_tokens': 256}, 'prompt_cache_hit_tokens': 256, 'prompt_cache_miss_tokens': 412}, 'model_provider': 'deepseek', 'model_name': 'deepseek-flash', 'system_fingerprint': 'aeb56401ca74e127821c4f9126dcb669', 'id': '73514327-d707-433f-868e-30c614674bd7', 'finish_reason': 'tool_calls', 'logprobs': None}, id='lc_run--01a09db7-a608-7461-a2d8-ac595ab3f5b1-0', tool_calls=[{'name': 'send_email', 'args': {'to': 'jane@itcast.cn', 'subject': 'Re: 周末见个面？', 'body': '嗨 简，\n\n很高兴听说你下周会来城里！当然有机会一起喝杯咖啡，我很期待和你见面。\n\n方便告诉我你具体的见面时间吗？这样我好安排一下。\n\n祝好，\n虎哥'}, 'id': 'call_00_r5eOpmjXmT1Ud2MeNOcT1665', 'type': 'tool_call'}], invalid_tool_calls=[], usage_metadata={'input_tokens': 668, 'output_tokens': 143, 'total_tokens': 811, 'input_token_details': {'cache_read': 256}, 'output_token_details': {'reasoning': 13}})], '__interrupt__': [Interrupt(value={'action_requests': [{'name': 'send_email', 'args': {'to': 'jane@itcast.cn', 'subject': 'Re: 周末见个面？', 'body': '嗨 简，\n\n很高兴听说你下周会来城里！当然有机会一起喝杯咖啡，我很期待和你见面。\n\n方便告诉我你具体的见面时间吗？这样我好安排一下。\n\n祝好，\n虎哥'}, 'description': '请确认邮件内容'}], 'review_configs': [{'action_name': 'send_email', 'allowed_decisions': ['approve', 'reject', 'edit']}]}, id='faefec3a18354dffc36bc01ec39f15f9')]}<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
 
 <p>此时，如果Agent对接了前端，就应该在页面展示<strong>需要人工确认的提示信息</strong>：’请确认邮件内容’，并给出<code>approve</code>、<code>reject</code>、<code>edit</code>这3个选项。</p>
+<blockquote>
+<p><strong>补充点：后端怎么知道「这次要等人工确认」？<code>response</code> 里的 <code>__interrupt__</code> 长什么样？</strong></p>
+<p>判断就一句：**<code>response.get("__interrupt__")</code> 有值 = 这次停在了人工确认上**。没值 = 正常跑完了。</p>
+<p>它会出现在 <code>invoke()</code> 的返回值里（同时也在 <code>agent.get_state(config).interrupts</code> 里），形如：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">response["__interrupt__"]                       # 一个 list，元素是 Interrupt 对象
+interrupt = response["__interrupt__"][0]        # 取第一个
+interrupt.value                                 # 就是 HumanInTheLoopMiddleware 拼出来的 value
+interrupt.id                                    # 这次中断的 id<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p><code>interrupt.value</code> 里正好是前端要用的两样东西：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">{
+    "action_requests": [
+        {
+            "name": "send_email",           # 要人工确认的 tool 名
+            "args": {"to": "jane@itcast.cn", ...},  # 它打算传的参数
+            "description": "请确认邮件内容",   # 就是你 interrupt_on 里配的 description
+        }
+    ],
+    "review_configs": [                     # 每个 tool 一个
+        {"action_name": "send_email", "allowed_decisions": ["approve", "reject", "edit"]}
+    ],
+}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<ul>
+<li><code>action_requests</code>：一条 = 一个被拦住待确认的 tool 调用（一次可能多个，所以是 list）；<code>description</code> 拿去页面展示「请确认邮件内容」，<code>args</code> 拿来给用户看要填的表单。</li>
+<li><code>review_configs</code>：配着 <code>allowed_decisions</code>，决定前端给用户哪几个按钮（<code>approve/reject/edit</code>，就是 <code>interrupt_on</code> 里写的那个）。</li>
+<li>用户选完后，用同一个 <code>config</code>（同一个 <code>thread_id</code>）调 <code>Command(resume={"decisions": [...]})</code> 把它叫醒 —— <strong><code>decisions</code> 必须是 list</strong>，长度要和 <code>action_requests</code> 的个数一一对应；写成 dict 会报 <code>ValueError: Number of human decisions (2) does not match number of hanging tool calls (1)</code>，不写 <code>decisions</code> 键会 <code>KeyError: 'decisions'</code>。</li>
+<li><code>reject</code> 可以带 <code>"message": "拒绝原因"</code>；<code>approve</code> 就 <code>{"type": "approve"}</code>；<code>edit</code> 则是 <code>{"type": "edit", "action_requests": [...]}</code>（把改好的参数回传）。</li>
+</ul>
+</blockquote>
 <p>当用户选择一个操作后，将用户的选择告诉Agent。</p>
 <p>那么问题来了，用户选择操作后，该如何将用户的选择告诉Agent呢？</p>
 <h5 id="reject"><a href="#reject" class="headerlink" title="reject"></a>reject</h5><p>如果用户拒绝Agent调用工具，我们需要再次调用Agent，并通过Command来告知Agent用户选择了reject，并且告知拒绝原因。</p>
@@ -5205,6 +5260,13 @@ def increment_counter(
     # 返回dict，其中的key/value是要更新的State值
     return {"model_call_count": current_count + 1}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<blockquote>
+<p><strong>补充点：<code>state</code> 是 dict 不是对象，为什么用 <code>state.get("...")</code>？<code>state_schema=CustomState</code> 又是干什么的？</strong></p>
+<p>这里 <code>state</code> 传进来的是一个<strong>普通 dict</strong>（<code>AgentState</code> 是 <code>TypedDict</code>，运行时就是 dict），不是带属性的对象。所以只能 <code>state["messages"]</code>、<code>state.get("model_call_count", 0)</code>，写 <code>state.model_call_count</code> 会 <code>AttributeError: 'dict' object has no attribute ...</code>。签名里的 <code>state: CustomState</code> 只是给 IDE / 类型检查看的标注，运行时不做检查。</p>
+<p>用 <code>.get(k, 0)</code> 而不是 <code>state[k]</code>：第一次进 <code>after_model</code> 时状态里<strong>还没有</strong> <code>model_call_count</code> 这个 key（<code>agent.invoke({"messages": [...]})</code> 没传它），<code>state[k]</code> 会 <code>KeyError</code>；给个默认值 0 才能让「第一次读到 0 → 返回 1」自洽。</p>
+<p><code>CustomState</code> 是<strong>你自己定义</strong>的 <code>AgentState</code> 子类（<code>class CustomState(AgentState): ...</code>），能在中间件里当 schema 用，是因为它**继承了 <code>AgentState</code>**（LangGraph 的 state schema 要求 TypedDict）。<code>@after_model(state_schema=CustomState)</code> 是在告诉框架：这次中间件看到的 state 除了 <code>messages</code> 还有 <code>model_call_count</code> 这个字段，框架按它做合并/校验；不写 <code>state_schema</code> 就用默认 <code>AgentState</code>，你新加的 <code>model_call_count</code> 不会被认。类名可以随便换，关键是「继承 AgentState + <code>state_schema=</code> 写同一个类」。</p>
+<p>返回值也必须是 <code>dict</code> 或 <code>None</code>：返回的 dict 会按字段 reducer 合并回 state（<code>{"model_call_count": 1}</code> 直接覆盖该字段），<code>None</code> = 不更新。hook 的形参顺序/个数也是框架按约定传的：node-style <code>(state, runtime)</code>，wrap-style <code>(request, handler)</code>。</p>
+</blockquote>
 <p>测试：</p>
 <pre class="line-numbers language-Python" data-language="Python"><code class="language-Python"># 创建智能体，设置middleware
 agent = create_agent(
@@ -5225,6 +5287,13 @@ print(response)<span aria-hidden="true" class="line-numbers-rows"><span></span><
 <p>结果：</p>
 <pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">{'messages': [HumanMessage(content='Hello', additional_kwargs={}, response_metadata={}, id='f333c2ff-d50b-452c-941b-adb1c69812f6'), AIMessage(content='你好！有什么可以帮你的吗？😊', additional_kwargs={'refusal': None}, response_metadata={'token_usage': {'completion_tokens': 10, 'prompt_tokens': 5, 'total_tokens': 15, 'completion_tokens_details': None, 'prompt_tokens_details': {'audio_tokens': None, 'cached_tokens': 0}, 'prompt_cache_hit_tokens': 0, 'prompt_cache_miss_tokens': 5}, 'model_provider': 'deepseek', 'model_name': 'deepseek-v4-flash', 'system_fingerprint': 'fp_058df29938_prod0820_fp8_kvcache_20260402', 'id': 'fc0a7204-aafb-44f2-89a0-c516096134b1', 'finish_reason': 'stop', 'logprobs': None}, id='lc_run--019dbe9e-f818-7b82-86ab-dd39577897b2-0', tool_calls=[], invalid_tool_calls=[], usage_metadata={'input_tokens': 5, 'output_tokens': 10, 'total_tokens': 15, 'input_token_details': {'cache_read': 0}, 'output_token_details': {}})], 'model_call_count': 1}<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
 
+<blockquote>
+<p><strong>补充点：wrap-style 的「环绕」不是「开始一次 + 结束一次」两个钩子，而是把一次调用包在中间——<code>handler(request)</code> 就是被包住的那次调用</strong></p>
+<p><code>@wrap_model_call</code> 整个函数<strong>只会被调用一次</strong>（每次模型调用一次）。<code>request</code> 是这次调用的参数包，<code>handler</code> 是「真正的模型调用」这个函数。你在函数体里调 <code>handler(request)</code> 的那一刻，模型才真正被调用；<code>handler</code> 返回之后，函数还没 return 之前那几行，就是「调用后」的逻辑。所以「前」= <code>handler(request)</code> 之前，「后」= <code>handler(request)</code> 之后，都是同一个函数里写的。</p>
+<p>它比 node-style 强的地方是你能<strong>控制调不调、调几次</strong>：不调 <code>handler</code>（直接 return 自己的 ModelResponse）叫「短路」；循环 <code>try: return handler(request)</code> 就是重试（示例里最多 3 次）；调两次就是「一份 request 请求两次模型」。node-style 的 <code>before_model</code> / <code>after_model</code> 只能被动地在模型前后各跑一次，不能拦。</p>
+<p>写法上要注意：<strong>函数里必须有且只用 <code>handler(request)</code> 去调模型</strong>，不要自己去调 <code>model.invoke()</code>。想改这次调用的参数（system_message、model、tools 等），用 <code>request.override(...)</code> 生成新 request 再交 <code>handler(...)</code>。返回类型是 <code>ModelResponse</code>（不需要改就 <code>return handler(request)</code>）。</p>
+<p>多层中间件时 wrap 是<strong>嵌套</strong>的：<code>mw1.wrap_model_call</code> → <code>mw2.wrap_model_call</code> → <code>mw3.wrap_model_call</code> → 模型，返回时反向逐层回到外层——一层一层「洋葱」。<code>wrap_tool_call</code> 同理，只是包的是一次工具调用：<code>request.tool_call['name']</code> / <code>['args']</code> 读工具名和参数，<code>handler(request)</code> 才真的去跑工具。</p>
+</blockquote>
 <h4 id="wrap-style装饰器"><a href="#wrap-style装饰器" class="headerlink" title="wrap-style装饰器"></a>wrap-style装饰器</h4><ul>
 <li>Wrap-style hooks：环绕model或tool调用的中间件，包括：<ul>
 <li>wrap_model_call</li>
@@ -5392,6 +5461,43 @@ response = agent.invoke(
 
 print(response)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<blockquote>
+<p><strong>补充点：<code>extra_body</code> / <code>thinking</code> / <code>type</code> 是哪来的？不是 LangChain 的参数，是 DeepSeek 自己的 API 字段</strong></p>
+<p><code>model_settings</code> 里写的东西，最终<strong>原样塞进发给模型 API 的请求体</strong>。<code>extra_body</code> 是 OpenAI SDK（<code>ChatOpenAI</code> 继承用它）里专门留的口子：<strong>凡是不在 OpenAI 标准字段表里的、厂商自己加的字段，都塞进 <code>extra_body</code>，SDK 会把它平铺合并到 JSON body 顶层</strong>（所以最终请求体长这样：<code>{..., "thinking": {"type": "enabled"}}</code>，不会多一层 <code>extra_body</code>）。</p>
+<p><code>{"thinking": {"type": "enabled" | "disabled"}}</code> 是 <strong>DeepSeek 思考模式（thinking mode）的官方开关</strong>（OpenAI 格式下的写法，另有 <code>reasoning_effort: "low/high/max"</code> 控思考强度）。默认是 enabled + high。别的厂商/模型没有这个字段，换模型时要查对应厂商文档（如 Anthropic 是 <code>{"type":"thinking" ...}</code> 的另一种结构；OpenAI 是 <code>reasoning_effort</code>）。在直连 SDK 时写法是 <code>client.chat.completions.create(..., extra_body={"thinking": {"type": "enabled"}})</code>——因为 OpenAI SDK 校验不了 <code>thinking</code>，必须通过 <code>extra_body</code>（或 <code>model_kwargs</code>）透传。</p>
+<p>在 <strong>LangChain 这一层</strong>还有第二个口子：<code>request.override(model_settings=...)</code> 或 <code>init_chat_model(..., extra_body={...})</code>（书里后文 <code>init_chat_model(model="deepseek-v4-flash", extra_body={"thinking": {"type": "disabled"}})</code> 就是这么写的）。<code>model_settings</code> 这个参数就是「这次模型调用要附加的设置」，里面可以放 temperature、max_tokens 等标准项，也可以放 <code>extra_body</code> 这种厂商私有项。</p>
+<p>一句话：<code>extra_body</code> = 「OpenAI SDK 的逃生口，装厂商私有字段」；<code>thinking.type</code> = 「DeepSeek 思考模式的开关字段」；不是书里发明的固定写法，也不是 LangChain 自创——要查的是<strong>厂商 API 文档</strong>。看文档时搜 DeepSeek「Thinking Mode」。</p>
+</blockquote>
+<blockquote>
+<p><strong>补充点：<code>request.override(model="deepseek-flash")</code> 能换模型吗？传字符串行不行？</strong></p>
+<p>行，<code>override(model=...)</code> 就是「这次模型调用换一个模型」。官方示例也是这么写的：</p>
+<pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">from</span> langchain<span class="token punctuation">.</span>chat_models <span class="token keyword">import</span> init_chat_model
+complex_model <span class="token operator">=</span> init_chat_model<span class="token punctuation">(</span><span class="token string">"claude-sonnet-4-6"</span><span class="token punctuation">)</span>
+simple_model <span class="token operator">=</span> init_chat_model<span class="token punctuation">(</span><span class="token string">"claude-haiku-4-5-20251001"</span><span class="token punctuation">)</span>
+
+<span class="token decorator annotation punctuation">@wrap_model_call</span>
+<span class="token keyword">def</span> <span class="token function">dynamic_model</span><span class="token punctuation">(</span>request<span class="token punctuation">:</span> ModelRequest<span class="token punctuation">,</span> handler<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    model <span class="token operator">=</span> complex_model <span class="token keyword">if</span> <span class="token builtin">len</span><span class="token punctuation">(</span>request<span class="token punctuation">.</span>messages<span class="token punctuation">)</span> <span class="token operator">&gt;</span> <span class="token number">10</span> <span class="token keyword">else</span> simple_model
+    <span class="token keyword">return</span> handler<span class="token punctuation">(</span>request<span class="token punctuation">.</span>override<span class="token punctuation">(</span>model<span class="token operator">=</span>model<span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>注意两点：</p>
+<ol>
+<li>官方示例传的是<strong>已经构造好的模型对象</strong>（<code>init_chat_model(...)</code> 的返回值）。**<code>request.override(model=...)</code> 只接受 <code>BaseChatModel</code> 对象，不接受字符串**——<code>create_agent(model="deepseek-chat")</code> 能传字符串，是因为 <code>create_agent</code> 入口处有一句 <code>if isinstance(model, str): model = init_chat_model(model)</code>（factory.py:1068）帮你转了；<code>override()</code> 里没有这步，直接 <code>request.override(model="deepseek-flash")</code> 会在 <code>request.model.bind(...)</code> 处报 <code>AttributeError: 'str' object has no attribute 'bind'</code>。正确写法：<code>request.override(model=init_chat_model("deepseek-flash"))</code>。</li>
+<li>换了模型，原来那份 <code>extra_body</code>（比如 <code>thinking</code>）就<strong>不带过去了</strong>——不同厂商字段不一样，换了模型要按新模型调整。</li>
+</ol>
+<p><strong>等价的是「模型对象」，不是字符串</strong>：<code>request.override(model=模型对象)</code> 的 <code>model</code> 优先级高于 <code>create_agent(model=...)</code> 设的默认模型；动态选模型就是这么做的（例如按 <code>len(request.messages)</code> 挑贵/便宜模型）。</p>
+<p>顺便：你代码里 <code>model_settings = request.override(...)</code> 命名有点误导——变量名 <code>model_settings</code> 实际上装的是 <code>ModelRequest</code>（<code>override()</code> 返回一个新的 request 对象，原 request 不动）。</p>
+</blockquote>
+<blockquote>
+<p><strong>补充点：<code>model_settings</code> 的 key 是哪来的？不知道有哪些字段怎么办？</strong></p>
+<p><code>request.override(model_settings={...})</code> 传的 dict，最终就是 <code>request.model.bind(**model_settings)</code> 的 kwargs（factory.py:1512）——<strong>是「给这个模型的调用参数」的平铺字典</strong>，等价于你写 <code>ChatDeepSeek(model="deepseek-chat", temperature=0.7)</code> 里的那些参数名。所以合法 key 只有两类：</p>
+<ol>
+<li><strong>模型类自己的字段</strong>：<code>temperature</code>、<code>max_tokens</code>、<code>top_p</code>、<code>seed</code>、<code>stop</code>、<code>reasoning_effort</code>、<code>timeout</code> …（全量看 <code>ChatDeepSeek.model_fields</code> 的 key 就一清二楚）；</li>
+<li>**<code>extra_body</code>**：不在模型字段里的厂商私有字段（比如 <code>{"thinking": {"type": "enabled"}}</code>）只能塞进 <code>extra_body</code>，SDK 会把它平铺合并进 JSON 请求体顶层。</li>
+</ol>
+<p>不知道有哪些字段：① 看模型类 <code>ChatDeepSeek.model_fields.keys()</code>（最快）；② 看厂商 API 文档（DeepSeek：<code>thinking.type</code>、<code>reasoning_effort</code> 等；字段名以厂商文档为准）；③ 看这个模型类的 docstring 列出的 init args。<strong>不是 LangChain 规定的固定清单</strong>，换了模型/厂商都不一样。</p>
+<p><strong>写错了会怎样</strong>：<code>bind(**model_settings)</code> 不校验，等你真的调用时，未知 key 会被原样塞进 OpenAI 客户端 <code>chat.completions.create(**payload)</code>，报 <code>TypeError: create() got an unexpected keyword argument 'xxx'</code>（所以要么对上字段名，要么进 <code>extra_body</code>）。</p>
+</blockquote>
 <h4 id="条件跳转"><a href="#条件跳转" class="headerlink" title="条件跳转"></a>条件跳转</h4><p>在中间件使用<code>jump_to</code>指令可以跳过模型调用，直接进入指定的Agent节点。</p>
 <p>例如，我们设定一个模型限流的中间件，当判断用户模型调用次数超过阈值，直接禁止调用，结束Agent运行。</p>
 <pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langgraph.runtime import Runtime
@@ -5451,6 +5557,16 @@ response = agent.invoke({
 
 print(response)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<blockquote>
+<p><strong>补充点：<code>model_call_count: NotRequired[int]</code> 里的 <code>NotRequired</code> 是什么？</strong></p>
+<p><code>NotRequired</code> 是 <code>typing</code> 里给 <code>TypedDict</code> 用的标注：<strong>这个 key 可以不存在</strong>。<code>AgentState</code> 是 <code>TypedDict</code>，给它加的字段不是每次都有（第一次跑时 <code>state</code> 里根本没这个 key），写 <code>NotRequired[int]</code> 就是告诉类型检查器「有就是 int，没有也合法」。</p>
+<pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">from</span> typing <span class="token keyword">import</span> TypedDict<span class="token punctuation">,</span> NotRequired
+
+<span class="token keyword">class</span> <span class="token class-name">CustomAgentState</span><span class="token punctuation">(</span>AgentState<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    model_call_count<span class="token punctuation">:</span> NotRequired<span class="token punctuation">[</span><span class="token builtin">int</span><span class="token punctuation">]</span>   <span class="token comment"># key 可以没有</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>它<strong>只是类型标注，运行时不起任何作用</strong>（不会给默认值，也不会校验）——所以下面代码里必须写 <code>state.get("model_call_count", 0)</code> 而不是 <code>state["model_call_count"]</code>（运行时 key 可能不存在，会 KeyError）。Python 3.11+ 才有 <code>NotRequired</code>（<code>from typing import NotRequired</code>）。</p>
+</blockquote>
 <h2 id="第3节-MCP"><a href="#第3节-MCP" class="headerlink" title="第3节. MCP"></a>第3节. MCP</h2><p>**MCP **(<strong>M</strong>odel <strong>C</strong>ontext <strong>P</strong>rotocol) 是由 Anthropic 推出的开放标准，用于便捷的将AI应用连接外部系统。</p>
 <p>在没有MCP的时候，必须手动定义工具，用工具实现文件操作、web搜索、查询航班、查询天气等功能，从而让AI连接外部系统。</p>
 <p>这就存在两个问题：</p>
@@ -5521,7 +5637,7 @@ print(response)<span aria-hidden="true" class="line-numbers-rows"><span></span><
 <li>Kiwi : 查询航班、预定航班的MCP服务</li>
 <li>…</li>
 </ul>
-<p>大家可以在<a target="_blank" rel="noopener" href="https://mcp.so/zh/%E6%90%9C%E7%B4%A2%E5%90%84%E7%A7%8DMCP%E6%9C%8D%E5%8A%A1%EF%BC%88%E5%9B%BD%E9%99%85%E7%9A%84%E6%AF%94%E8%BE%83%E5%A4%9A%EF%BC%89%EF%BC%9A">https://mcp.so/zh/搜索各种MCP服务（国际的比较多）：</a></p>
+<p>大家可以在<a target="_blank" rel="noopener" href="https://mcp.so/zh/">https://mcp.so/zh/</a>       搜索各种MCP服务（国际的比较多）：</p>
 <p>🔗 <a target="_blank" rel="noopener" href="https://mcp.so/zh/">MCP.so</a></p>
 <p>也可以在魔塔社区搜索MCP服务（国产的比较多）：</p>
 <p>🔗 <a target="_blank" rel="noopener" href="https://modelscope.cn/mcp">ModelScope - MCP 广场</a></p>
@@ -5529,6 +5645,21 @@ print(response)<span aria-hidden="true" class="line-numbers-rows"><span></span><
 <p>首先，我们需要安装LangChain的MCP client依赖库:</p>
 <pre class="line-numbers language-Plain" data-language="Plain"><div class="caption"><span>Text</span></div><code class="language-Plain">uv add langchain-mcp-adapters<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
 
+<blockquote>
+<p><strong>补充点一：MCP 这节的依赖要一起锁版本</strong></p>
+<p>这一节涉及三个包：<code>langchain-mcp-adapters</code>（LangChain 侧的 MCP 客户端封装，提供 <code>MultiServerMCPClient</code>）、官方 <code>mcp</code> SDK、以及写自定义 server 用的 <code>fastmcp</code>。它们的依赖声明都没设上限（适配器写的是 <code>mcp&gt;=1.24.0</code>，<code>fastmcp 4.x</code> 的代码实际在 <code>fastmcp-slim</code> 里、写的是 <code>mcp&gt;=2</code>），所以直接 <code>uv add</code> 会互相拉出版本冲突：<code>mcp 2.x</code> 把 <code>mcp.shared.context.RequestContext</code> 改成了 <code>BaseContext</code>，<code>fastmcp 4.x</code> 又要求 <code>mcp&gt;=2</code>，于是 import 阶段就报 <code>ImportError: cannot import name 'RequestContext' from 'mcp.shared.context'</code> 或 <code>ImportError: cannot import name 'IdentityAssertionParams' from 'mcp.server.auth.provider'</code>。实测可用的组合一次装好：</p>
+<pre class="line-numbers language-Plain" data-language="Plain"><div class="caption"><span>Text</span></div><code class="language-Plain">uv pip install "langchain-mcp-adapters==0.3.2" "mcp&lt;2" "fastmcp==2.14.6"<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<p>从 <code>fastmcp 4.x</code> 降级时 <code>fastmcp</code> 和 <code>fastmcp-slim</code> 要一起卸（两者共用 <code>site-packages/fastmcp/</code> 目录，只卸一个会留下 4.x 的文件，报错不变）。</p>
+<p><strong>补充点二：<code>get_tools()</code> 是 async 方法，返回所有 server 合并后的平铺 list</strong></p>
+<p><code>MultiServerMCPClient({...})</code> 的字典里可以配多个 server，<code>await client.get_tools()</code> 返回的是这些 server 的全部工具合并成的一个平铺 list；只想取其中一个 server 用 <code>await client.get_tools(server_name="time")</code>。配 <code>agent.ainvoke</code> 时整套代码要放进 async 函数里，用 <code>asyncio.run(main())</code> 跑。<code>await</code> 只能写在 <code>async def</code> 函数体内（或 Jupyter/IPython 单元格的顶层），直接写在 .py 脚本顶层会报 <code>SyntaxError: 'await' outside function</code>，所以脚本里必须把整段包进 <code>async def main()</code> 再用 <code>asyncio.run(main())</code> 启动。</p>
+<p><strong>补充点三：<code>tools</code> 参数要的是「工具对象」的平铺 list，永远只有一层 <code>[]</code></strong></p>
+<ul>
+<li>只有 MCP 工具：<code>tools=mcp_tools</code>，不要写成 <code>tools=[mcp_tools]</code>（那会变成 <code>[[tool1, tool2]]</code>）</li>
+<li>有多个 client：<code>tools = await c1.get_tools() + await c2.get_tools()</code></li>
+<li>混自己的工具：<code>tools=[my_tool] + mcp_tools</code>，或 <code>tools=[*my_tools, *mcp_tools]</code>；顺序无所谓，工具名别重名</li>
+</ul>
+</blockquote>
 <p>接下来，就可以用LangChain对接MCP服务，获取其提供的工具，创建Agent了。</p>
 <p>接下来，我们以两个MCP服务为例来介绍LangChain对接MCP服务的方式：</p>
 <ul>
@@ -5640,6 +5771,49 @@ response = await agent.ainvoke(
 )
 print(response)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<p>如果是在 <strong>.py 脚本</strong>里跑（不是 Notebook），顶层不能写 <code>await</code>，必须包成 <code>async def main()</code> 再用 <code>asyncio.run(main())</code> 启动：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">import asyncio
+from dotenv import load_dotenv
+from langchain.agents import create_agent
+from langchain.chat_models import init_chat_model
+from langchain_core.messages import HumanMessage
+from langchain_mcp_adapters.client import MultiServerMCPClient
+
+load_dotenv()
+
+model = init_chat_model(
+    model="deepseek-chat",
+    extra_body={"thinking": {"type": "disabled"}}
+)
+
+client = MultiServerMCPClient(
+    {
+        "time": {
+            "transport": "stdio",
+            "command": "uvx",
+            "args": ["mcp-server-time", "--local-timezone=America/New_York"]
+        }
+    }
+)
+
+async def main():
+    mcp_tools = await client.get_tools()
+
+    agent = create_agent(model=model, tools=mcp_tools)
+
+    res = await agent.ainvoke({
+        "messages": [HumanMessage(content="现在几点了")]
+    })
+
+    for msg in res["messages"]:
+        msg.pretty_print()
+
+asyncio.run(main())<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p><strong>补充点：<code>asyncio.run(main())</code> 是启动异步函数的那句命令</strong></p>
+<p><code>main()</code> 本身不会执行函数体，它只是返回一个「协程对象」（相当于一张待办单）；<code>asyncio.run(...)</code> 才负责：新建一个事件循环 → 把这个协程丢进去一直跑到结束 → 关掉循环。异步函数必须有事件循环驱动才会动，没有这行代码一行都不会执行。</p>
+<p>所以 <code>.py</code> 脚本里的固定写法是：用 <code>async def main(): ...</code> 定义逻辑，最后用 <code>asyncio.run(main())</code> 启动，只写 <code>main()</code> 是什么都不会发生的。Notebook 里不用写这行，因为 Jupyter 单元格顶层本身就有事件循环，直接 <code>await</code> 就行。</p>
+</blockquote>
 <p>结果：</p>
 <pre class="line-numbers language-JSON" data-language="JSON"><code class="language-JSON">================================ Human Message =================================
 
@@ -5669,7 +5843,7 @@ Name: get_current_time
 </ul>
 </blockquote>
 <p>查看Kiwi介绍页，可以找到它的使用方式：</p>
-<p>🔗 <a target="_blank" rel="noopener" href="https://mcp.so/zh/server/kiwi-travel-mcp/Vytautas%20Dargis">MCP Server（MCP 服务器）</a></p>
+<p>🔗 <a target="_blank" rel="noopener" href="https://mcp.so/servers/kiwi">MCP Server（MCP 服务器）</a></p>
 <img src="/medias/loading.gif" data-original="/2026/12/22/langchain-he-langgraph-ru-men-dao-shi-zhan/img_FMNubsPcyo.png" width="600">
 
 <p>示例代码：</p>
@@ -5817,6 +5991,11 @@ for message in response["messages"]:
 <p>首先，需要安装依赖：</p>
 <pre class="line-numbers language-Plain" data-language="Plain"><div class="caption"><span>Text</span></div><code class="language-Plain">uv add fastmcp<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
 
+<blockquote>
+<p>版本冲突见前面「补充点一」，<code>uv add fastmcp</code> 要按那里的组合装。</p>
+<p><strong>补充点：<code>@mcp.tool</code> 加不加括号都行</strong></p>
+<p><code>tool()</code> 的第一个参数既可以是函数也可以是名字，所以 <code>@mcp.tool</code> 和 <code>@mcp.tool()</code> 等价；只有要传 <code>name</code>、<code>description</code>、<code>tags</code> 时才必须写括号。</p>
+</blockquote>
 <p>接着，只需要定义几个方法，然后利用FastMCP提供的装饰器即可：</p>
 <ul>
 <li><code>@mcp.tool</code> : 作为MCP中的工具</li>
@@ -5944,6 +6123,127 @@ Name: add
 - √467 ≈ 21.61018278497431
 - 两者相加 ≈ 44.61018278497431<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<h4 id="把自定义MCP服务改成HTTP方式"><a href="#把自定义MCP服务改成HTTP方式" class="headerlink" title="把自定义MCP服务改成HTTP方式"></a>把自定义MCP服务改成HTTP方式</h4><p>上面是stdio方式：server脚本不用启动，client会把它当子进程拉起来。如果要让别的进程、别的机器也能调用，就得把server跑成常驻的web服务，client通过HTTP连接。</p>
+<p><strong>第一步：改server的启动方式</strong>，<code>math_mcp_server_http.py</code> 的工具定义完全一样，只把最后一行改掉：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from fastmcp import FastMCP
+
+# 初始化mcp
+mcp = FastMCP("Math")
+
+# mcp tools
+@mcp.tool()
+def add(a: float, b: float) -&gt; float:
+    """Add two numbers"""
+    return a + b
+
+@mcp.tool()
+def multiply(a: float, b: float) -&gt; float:
+    """Multiply two numbers"""
+    return a * b
+
+@mcp.tool()
+def square_root(x: float) -&gt; float:
+    """Calculate the square root of a number"""
+    return x ** 0.5
+
+if __name__ == "__main__":
+    # http 模式下 server 是常驻的 web 服务，需要自己先启动
+    mcp.run(transport="http", host="127.0.0.1", port=8000)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p><code>transport</code> 还可以写 <code>"sse"</code> 或 <code>"streamable-http"</code>（<code>"http"</code> 就是 <code>streamable-http</code> 的简写），除了 <code>host</code>、<code>port</code> 还能传 <code>path</code>、<code>log_level</code>、<code>stateless_http</code> 等参数。</p>
+<p><strong>第二步：先手动启动server</strong>，这种方式下client不会替你拉进程，必须先跑起来：</p>
+<pre class="line-numbers language-Plain" data-language="Plain"><div class="caption"><span>Text</span></div><code class="language-Plain">python math_mcp_server_http.py<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<p>启动成功会看到：</p>
+<pre class="line-numbers language-Plain" data-language="Plain"><div class="caption"><span>Text</span></div><code class="language-Plain">INFO     Starting MCP server 'Math' with transport 'http' on http://127.0.0.1:8000/mcp
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+
+<p>**第三步：client改用<code>streamable_http</code>**，注意这里配置的是<code>url</code>，不再需要<code>command</code>和<code>args</code>：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_mcp_adapters.client import MultiServerMCPClient
+from langchain.agents import create_agent
+from langchain_core.messages import HumanMessage
+
+# 连接自定义MCP服务（http方式，server必须已经启动）
+client = MultiServerMCPClient(
+    {
+        "math": {
+            "transport": "streamable_http",
+            "url": "http://127.0.0.1:8000/mcp",
+        }
+    }
+)
+
+async def main():
+    tools = await client.get_tools()
+    print("tools:", [t.name for t in tools])
+
+    agent = create_agent(
+        model="deepseek-chat",
+        tools=tools,
+        system_prompt="You are a helpful agent. You must use tools to answer math question."
+    )
+
+    response = await agent.ainvoke({
+        "messages": [HumanMessage("467和529的平方根之和是多少?")]
+    })
+
+    for message in response["messages"]:
+        message.pretty_print()
+
+import asyncio
+asyncio.run(main())<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>除了<code>url</code>，<code>streamable_http</code>还支持<code>headers</code>（传认证token）、<code>timeout</code>、<code>sse_read_timeout</code>、<code>auth</code>等配置。</p>
+<p>结果与stdio方式一致：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">tools: ['add', 'multiply', 'square_root']
+================================ Human Message =================================
+
+467和529的平方根之和是多少?
+================================== Ai Message ==================================
+Tool Calls:
+  square_root (call_00_hbR9mReuua6GQaO6h2Lw8093)
+ Call ID: call_00_hbR9mReuua6GQaO6h2Lw8093
+  Args:
+    x: 467
+  square_root (call_01_Iaumvu5XemTKtA4jLC0v4509)
+ Call ID: call_01_Iaumvu5XemTKtA4jLC0v4509
+  Args:
+    x: 529
+================================= Tool Message =================================
+Name: square_root
+
+[{'type': 'text', 'text': '21.61018278497431', 'id': 'lc_19247748-4f8b-4f62-899f-2877d37de6cd'}]
+================================= Tool Message =================================
+Name: square_root
+
+[{'type': 'text', 'text': '23.0', 'id': 'lc_7b66c560-d388-4cd5-9286-d616748b9f34'}]
+================================== Ai Message ==================================
+Tool Calls:
+  add (call_00_kPQCgz6nNqD6vwuKOjJk3209)
+ Call ID: call_00_kPQCgz6nNqD6vwuKOjJk3209
+  Args:
+    a: 21.61018278497431
+    b: 23
+================================= Tool Message =================================
+Name: add
+
+[{'type': 'text', 'text': '44.61018278497431', 'id': 'lc_fefc4d48-f847-4c77-bba4-bc9297a74d30'}]
+================================== Ai Message ==================================
+
+467 和 529 的平方根之和：
+
+- √467 ≈ 21.6102
+- √529 = 23
+
+**总和 ≈ 44.6102**<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<blockquote>
+<p><strong>补充点：stdio和http两种方式的区别</strong></p>
+<ul>
+<li>stdio：server不用自己启动，client把它作为子进程拉起来，通信走进程间管道，没有网络延迟；适合本地脚本、多进程隔离</li>
+<li>http：server是常驻web服务，必须先启动，client通过HTTP请求交互，有网络延迟；适合远程服务、多client共享、给其它团队/语言调用</li>
+</ul>
+</blockquote>
 <h3 id="总结-3"><a href="#总结-3" class="headerlink" title="总结"></a>总结</h3><ol>
 <li><p><strong>MCP是什么</strong></p>
 <ul>
@@ -6520,6 +6820,256 @@ Would you like me to adjust the length, swap out any tracks, or add more upbeat 
 
 需要我帮您**预订航班**、**联系场地**，或**调整播放列表**（比如增加更多欢快的Swing曲目）吗？🎷<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<blockquote>
+<p><strong>补充点：把 Subagent 拆成独立模块</strong></p>
+<p>带 MCP 工具的 Subagent 不能在模块导入时创建，因为工具要 <code>await client.get_tools()</code> 才拿得到。包成异步工厂函数 + 全局变量缓存，第一次调用时才连。工厂只返回 agent 对象（可复用、不同问题共用、不用重连 MCP），调用由主 Agent 的工具自己 <code>await xxx.ainvoke(...)</code> 完成，返回值取 <code>response["messages"][-1].content</code>：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">_travel_agent = None
+
+async def get_travel_agent():
+    global _travel_agent
+    if _travel_agent is None:
+        tools = await client.get_tools()
+        _travel_agent = create_agent(model="deepseek-chat", tools=tools, system_prompt=SYSTEM_PROMPT)
+    return _travel_agent<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>入口必须异步：<code>async def</code> 的工具不支持同步调用，写成 <code>agent.invoke(...)</code> 会报 <code>NotImplementedError: StructuredTool does not support sync invocation.</code>。用 <code>async def main()</code> + <code>await agent.ainvoke(...)</code> + <code>asyncio.run(main())</code>，或直接 <code>asyncio.run(agent.ainvoke(...))</code>。反过来同步 <code>def</code> 工具放在异步入口里能跑（丢进线程池执行，工具之间仍然并行），所以三个工具可以混着写。</p>
+<p>另两个小点：<code>Command</code> 从 <code>langgraph.types</code> 导入；SQLite 连接串里的相对路径按当前工作目录解析，用 <code>Path(__file__)</code> 推绝对路径：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">DB_PATH = Path(__file__).resolve().parent.parent / "resources" / "Chinook.db"
+db = SQLDatabase.from_uri(f"sqlite:///{DB_PATH.as_posix()}")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+</blockquote>
+<p>python文件版：</p>
+<pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">from</span> dotenv <span class="token keyword">import</span> load_dotenv
+<span class="token keyword">from</span> langchain<span class="token punctuation">.</span>agents <span class="token keyword">import</span> create_agent
+<span class="token keyword">from</span> langchain_mcp_adapters<span class="token punctuation">.</span>client <span class="token keyword">import</span> MultiServerMCPClient
+
+load_dotenv<span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+<span class="token comment"># 建 client 不会联网，真正的连接发生在 get_tools() 里</span>
+client <span class="token operator">=</span> MultiServerMCPClient<span class="token punctuation">(</span><span class="token punctuation">{</span>
+    <span class="token string">"travel_server"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
+        <span class="token string">"transport"</span><span class="token punctuation">:</span> <span class="token string">"http"</span><span class="token punctuation">,</span>
+        <span class="token string">"url"</span><span class="token punctuation">:</span> <span class="token string">"https://mcp.kiwi.com"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token string">"time"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
+        <span class="token string">"transport"</span><span class="token punctuation">:</span> <span class="token string">"stdio"</span><span class="token punctuation">,</span>
+        <span class="token string">"command"</span><span class="token punctuation">:</span> <span class="token string">"uvx"</span><span class="token punctuation">,</span>
+        <span class="token string">"args"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span>
+            <span class="token string">"mcp-server-time"</span><span class="token punctuation">,</span>
+            <span class="token string">"--local-timezone=Asia/Shanghai"</span>
+        <span class="token punctuation">]</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+SYSTEM_PROMPT <span class="token operator">=</span> <span class="token triple-quoted-string string">"""
+        你是一个旅行助手Agent。你为用户搜索到达婚礼地点的理想航班，您不能再追问任何后续问题。
+        您必须根据以下标准找到最佳航班选择：
+        - 价格（最低，经济舱）
+        - 持续时间（最短）
+        - 日期（您认为在该地点举行婚礼的最佳时间）
+        为了使事情变得简单，只寻找一张票，单程。
+        你不会得到额外的信息，只有出发地和目的地。你的工作是批判性地思考最佳选择。
+        一旦你找到了最好的选项，让用户知道你的候选列表。
+        调用搜索航班工具时，如果是地点在中国，需要使用zh-cn作为Locale参数。
+        """</span>
+
+_travel_agent <span class="token operator">=</span> <span class="token boolean">None</span>
+
+
+<span class="token keyword">async</span> <span class="token keyword">def</span> <span class="token function">get_travel_agent</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">"""MCP 工具必须 await 才能拿到，所以 agent 只能在异步函数里创建；这里缓存，只连一次。"""</span>
+    <span class="token keyword">global</span> _travel_agent
+    <span class="token keyword">if</span> _travel_agent <span class="token keyword">is</span> <span class="token boolean">None</span><span class="token punctuation">:</span>
+        tools <span class="token operator">=</span> <span class="token keyword">await</span> client<span class="token punctuation">.</span>get_tools<span class="token punctuation">(</span><span class="token punctuation">)</span>
+        _travel_agent <span class="token operator">=</span> create_agent<span class="token punctuation">(</span>
+            model<span class="token operator">=</span><span class="token string">"deepseek-chat"</span><span class="token punctuation">,</span>
+            tools<span class="token operator">=</span>tools<span class="token punctuation">,</span>
+            system_prompt<span class="token operator">=</span>SYSTEM_PROMPT<span class="token punctuation">,</span>
+        <span class="token punctuation">)</span>
+    <span class="token keyword">return</span> _travel_agent
+<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">from</span> dotenv <span class="token keyword">import</span> load_dotenv
+<span class="token keyword">from</span> langchain<span class="token punctuation">.</span>agents <span class="token keyword">import</span> create_agent
+<span class="token keyword">from</span> langchain_tavily <span class="token keyword">import</span> TavilySearch
+
+load_dotenv<span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+search_tool <span class="token operator">=</span> TavilySearch<span class="token punctuation">(</span>
+    max_results<span class="token operator">=</span><span class="token number">10</span><span class="token punctuation">,</span>
+    topics<span class="token operator">=</span><span class="token string">"general"</span>
+<span class="token punctuation">)</span>
+
+venue_agent <span class="token operator">=</span> create_agent<span class="token punctuation">(</span>
+    model<span class="token operator">=</span><span class="token string">"deepseek-chat"</span><span class="token punctuation">,</span>
+    tools<span class="token operator">=</span><span class="token punctuation">[</span>search_tool<span class="token punctuation">]</span><span class="token punctuation">,</span>
+    system_prompt<span class="token operator">=</span><span class="token triple-quoted-string string">"""
+        你是场地专家，你在指定的位置搜索满足要求的场地。
+        你不能再追问任何后续问题，你必须根据以下标准找到最佳的场地选择：
+        - 价格（最低）
+        - 容量（完全匹配）
+        - 评价（最高）
+        您可能需要进行多次搜索以迭代地找到最佳选项。
+        """</span>
+<span class="token punctuation">)</span>
+<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">from</span> pathlib <span class="token keyword">import</span> Path
+
+<span class="token keyword">from</span> dotenv <span class="token keyword">import</span> load_dotenv
+<span class="token keyword">from</span> langchain<span class="token punctuation">.</span>agents <span class="token keyword">import</span> create_agent
+<span class="token keyword">from</span> langchain_community<span class="token punctuation">.</span>utilities <span class="token keyword">import</span> SQLDatabase
+<span class="token keyword">from</span> langchain_core<span class="token punctuation">.</span>tools <span class="token keyword">import</span> tool
+
+load_dotenv<span class="token punctuation">(</span><span class="token punctuation">)</span>  <span class="token comment"># 保证被别的模块 import 时 DEEPSEEK_API_KEY 也在</span>
+
+<span class="token comment"># 用绝对路径，避免工作目录不同导致找不到数据库文件</span>
+DB_PATH <span class="token operator">=</span> Path<span class="token punctuation">(</span>__file__<span class="token punctuation">)</span><span class="token punctuation">.</span>resolve<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>parent<span class="token punctuation">.</span>parent <span class="token operator">/</span> <span class="token string">"resources"</span> <span class="token operator">/</span> <span class="token string">"Chinook.db"</span>
+db <span class="token operator">=</span> SQLDatabase<span class="token punctuation">.</span>from_uri<span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"sqlite:///</span><span class="token interpolation"><span class="token punctuation">{</span>DB_PATH<span class="token punctuation">.</span>as_posix<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string">"</span></span><span class="token punctuation">)</span>
+
+<span class="token decorator annotation punctuation">@tool</span>
+<span class="token keyword">def</span> <span class="token function">query_playlist_db</span><span class="token punctuation">(</span>query<span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">str</span><span class="token punctuation">:</span>
+
+    <span class="token triple-quoted-string string">"""Query the database for playlist information"""</span>
+
+    <span class="token keyword">try</span><span class="token punctuation">:</span>
+        <span class="token keyword">return</span> db<span class="token punctuation">.</span>run<span class="token punctuation">(</span>query<span class="token punctuation">)</span>
+    <span class="token keyword">except</span> Exception <span class="token keyword">as</span> e<span class="token punctuation">:</span>
+        <span class="token keyword">return</span> <span class="token string-interpolation"><span class="token string">f"Error querying database: </span><span class="token interpolation"><span class="token punctuation">{</span>e<span class="token punctuation">}</span></span><span class="token string">"</span></span>
+
+
+<span class="token comment"># Playlist agent</span>
+playlist_agent <span class="token operator">=</span> create_agent<span class="token punctuation">(</span>
+    model<span class="token operator">=</span><span class="token string">"deepseek-flash"</span><span class="token punctuation">,</span>
+    tools<span class="token operator">=</span><span class="token punctuation">[</span>query_playlist_db<span class="token punctuation">]</span><span class="token punctuation">,</span>
+    system_prompt<span class="token operator">=</span><span class="token triple-quoted-string string">"""
+    你是播放列表专家。查询sql数据库并为给定类型的婚礼策划完美的播放列表。
+    一旦你有了你的播放列表，计算播放列表的总时长和成本，每首歌都有一个相关的价格。
+    如果在查询数据库时遇到错误，请尝试通过更改查询来修复它们。
+    不要空手而归，继续尝试查询数据库，直到你找到一个歌曲列表。
+    您可能需要进行多个查询以迭代地找到最佳选项。
+    """</span>
+<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">import</span> asyncio
+<span class="token keyword">import</span> sys
+<span class="token keyword">from</span> pathlib <span class="token keyword">import</span> Path
+
+<span class="token keyword">from</span> langgraph<span class="token punctuation">.</span>checkpoint<span class="token punctuation">.</span>memory <span class="token keyword">import</span> InMemorySaver
+
+
+
+<span class="token keyword">from</span> dotenv <span class="token keyword">import</span> load_dotenv
+<span class="token keyword">from</span> langchain<span class="token punctuation">.</span>agents <span class="token keyword">import</span> AgentState<span class="token punctuation">,</span> create_agent
+<span class="token keyword">from</span> langchain_core<span class="token punctuation">.</span>messages <span class="token keyword">import</span> ToolMessage<span class="token punctuation">,</span> HumanMessage
+<span class="token keyword">from</span> langchain_core<span class="token punctuation">.</span>tools <span class="token keyword">import</span> tool
+<span class="token keyword">from</span> langgraph<span class="token punctuation">.</span>types <span class="token keyword">import</span> Command
+<span class="token keyword">from</span> langgraph<span class="token punctuation">.</span>prebuilt <span class="token keyword">import</span> ToolRuntime
+
+<span class="token keyword">from</span> ai<span class="token punctuation">.</span>playlist_agent <span class="token keyword">import</span> playlist_agent
+<span class="token keyword">from</span> ai<span class="token punctuation">.</span>travel_agent <span class="token keyword">import</span> get_travel_agent
+<span class="token keyword">from</span> ai<span class="token punctuation">.</span>venue_agent <span class="token keyword">import</span> venue_agent
+
+load_dotenv<span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+
+<span class="token keyword">class</span> <span class="token class-name">WeddingState</span><span class="token punctuation">(</span>AgentState<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    origin<span class="token punctuation">:</span> <span class="token builtin">str</span>  <span class="token comment"># 起点</span>
+    destination<span class="token punctuation">:</span> <span class="token builtin">str</span>  <span class="token comment"># 目的地</span>
+    guest_count<span class="token punctuation">:</span> <span class="token builtin">str</span>  <span class="token comment"># 宾客数量</span>
+    genre<span class="token punctuation">:</span> <span class="token builtin">str</span>  <span class="token comment"># 婚礼风格</span>
+
+
+<span class="token decorator annotation punctuation">@tool</span>
+<span class="token keyword">def</span> <span class="token function">updateState</span><span class="token punctuation">(</span>origin<span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">,</span> destination<span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">,</span> guest_count<span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">,</span> genre<span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">,</span> runtime<span class="token punctuation">:</span> ToolRuntime<span class="token punctuation">[</span>WeddingState<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">"""
+    更新state
+    :param origin: 出发点
+    :param destination: 目的地
+    :param guest_count: 宾客数量
+    :param genre: 婚礼风格
+    """</span>
+    <span class="token keyword">return</span> Command<span class="token punctuation">(</span>
+        update<span class="token operator">=</span><span class="token punctuation">{</span>
+            <span class="token string">"origin"</span><span class="token punctuation">:</span> origin<span class="token punctuation">,</span>
+            <span class="token string">"destination"</span><span class="token punctuation">:</span> destination<span class="token punctuation">,</span>
+            <span class="token string">"guest_count"</span><span class="token punctuation">:</span> guest_count<span class="token punctuation">,</span>
+            <span class="token string">"genre"</span><span class="token punctuation">:</span> genre<span class="token punctuation">,</span>
+            <span class="token string">"messages"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span>
+                ToolMessage<span class="token punctuation">(</span><span class="token string">"Successfully updated state"</span><span class="token punctuation">,</span> tool_call_id<span class="token operator">=</span>runtime<span class="token punctuation">.</span>tool_call_id<span class="token punctuation">)</span>
+            <span class="token punctuation">]</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">)</span>
+
+
+<span class="token decorator annotation punctuation">@tool</span>
+<span class="token keyword">async</span> <span class="token keyword">def</span> <span class="token function">travel_tool</span><span class="token punctuation">(</span>runtime<span class="token punctuation">:</span> ToolRuntime<span class="token punctuation">[</span>WeddingState<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">"""
+    查询从出发地到目的地的航班
+    """</span>
+
+    origin <span class="token operator">=</span> runtime<span class="token punctuation">.</span>state<span class="token punctuation">[</span><span class="token string">"origin"</span><span class="token punctuation">]</span>
+    destination <span class="token operator">=</span> runtime<span class="token punctuation">.</span>state<span class="token punctuation">[</span><span class="token string">"destination"</span><span class="token punctuation">]</span>
+
+    content <span class="token operator">=</span> <span class="token string-interpolation"><span class="token string">f"查询从</span><span class="token interpolation"><span class="token punctuation">{</span>origin<span class="token punctuation">}</span></span><span class="token string">到</span><span class="token interpolation"><span class="token punctuation">{</span>destination<span class="token punctuation">}</span></span><span class="token string">的航班"</span></span>
+    travel_agent <span class="token operator">=</span> <span class="token keyword">await</span> get_travel_agent<span class="token punctuation">(</span><span class="token punctuation">)</span>
+    response <span class="token operator">=</span> <span class="token keyword">await</span> travel_agent<span class="token punctuation">.</span>ainvoke<span class="token punctuation">(</span><span class="token punctuation">{</span><span class="token string">"messages"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span>HumanMessage<span class="token punctuation">(</span>content<span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token keyword">return</span> response<span class="token punctuation">[</span><span class="token string">'messages'</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">.</span>content
+
+
+<span class="token decorator annotation punctuation">@tool</span>
+<span class="token keyword">async</span> <span class="token keyword">def</span> <span class="token function">venue_tool</span><span class="token punctuation">(</span>runtime<span class="token punctuation">:</span> ToolRuntime<span class="token punctuation">[</span>WeddingState<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">"""
+    根据宾客数量查询可以容纳所有人的婚礼场所
+    """</span>
+    guest_count <span class="token operator">=</span> runtime<span class="token punctuation">.</span>state<span class="token punctuation">[</span><span class="token string">"guest_count"</span><span class="token punctuation">]</span>
+    destination <span class="token operator">=</span> runtime<span class="token punctuation">.</span>state<span class="token punctuation">[</span><span class="token string">"destination"</span><span class="token punctuation">]</span>
+
+    content <span class="token operator">=</span> <span class="token string-interpolation"><span class="token string">f"在</span><span class="token interpolation"><span class="token punctuation">{</span>destination<span class="token punctuation">}</span></span><span class="token string">查询可以容纳</span><span class="token interpolation"><span class="token punctuation">{</span>guest_count<span class="token punctuation">}</span></span><span class="token string">人的婚礼现场"</span></span>
+    response <span class="token operator">=</span> <span class="token keyword">await</span> venue_agent<span class="token punctuation">.</span>ainvoke<span class="token punctuation">(</span><span class="token punctuation">{</span><span class="token string">"messages"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span>HumanMessage<span class="token punctuation">(</span>content<span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token keyword">return</span> response<span class="token punctuation">[</span><span class="token string">"messages"</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">.</span>content
+
+
+<span class="token decorator annotation punctuation">@tool</span>
+<span class="token keyword">async</span> <span class="token keyword">def</span> <span class="token function">playlist_tool</span><span class="token punctuation">(</span>runtime<span class="token punctuation">:</span> ToolRuntime<span class="token punctuation">[</span>WeddingState<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">"""
+    根据风格查询婚礼音乐
+    :param runtime:
+    :return:
+    """</span>
+    genre <span class="token operator">=</span> runtime<span class="token punctuation">.</span>state<span class="token punctuation">[</span><span class="token string">"genre"</span><span class="token punctuation">]</span>
+
+    content <span class="token operator">=</span> <span class="token string-interpolation"><span class="token string">f"查询符合</span><span class="token interpolation"><span class="token punctuation">{</span>genre<span class="token punctuation">}</span></span><span class="token string">风格的婚礼音乐"</span></span>
+    response <span class="token operator">=</span> <span class="token keyword">await</span> playlist_agent<span class="token punctuation">.</span>ainvoke<span class="token punctuation">(</span><span class="token punctuation">{</span><span class="token string">"messages"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span>HumanMessage<span class="token punctuation">(</span>content<span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token keyword">return</span> response<span class="token punctuation">[</span><span class="token string">"messages"</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">.</span>content
+
+
+agent <span class="token operator">=</span> create_agent<span class="token punctuation">(</span>
+    model<span class="token operator">=</span><span class="token string">"deepseek-chat"</span><span class="token punctuation">,</span>
+    tools<span class="token operator">=</span><span class="token punctuation">[</span>updateState<span class="token punctuation">,</span> travel_tool<span class="token punctuation">,</span> venue_tool<span class="token punctuation">,</span> playlist_tool<span class="token punctuation">]</span><span class="token punctuation">,</span>
+    state_schema<span class="token operator">=</span>WeddingState<span class="token punctuation">,</span>
+    system_prompt<span class="token operator">=</span><span class="token triple-quoted-string string">"""
+    你是婚礼协调员。你负责与用户沟通，找到更新状态所需的所有信息，并更新到state。
+    一旦完成，你就可以委派任务了。将查找航班、搜索场地和策划播放列表的任务委派给您的专家Agent。
+    当你收到他们的答案，为我设计一场完美的婚礼方案。
+    """</span>
+<span class="token punctuation">)</span>
+
+
+<span class="token keyword">async</span> <span class="token keyword">def</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    response <span class="token operator">=</span> <span class="token keyword">await</span> agent<span class="token punctuation">.</span>ainvoke<span class="token punctuation">(</span>
+        <span class="token punctuation">{</span>
+            <span class="token string">"messages"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span>HumanMessage<span class="token punctuation">(</span>content<span class="token operator">=</span><span class="token string">"我来自北京，我想在上海举办一场100人的婚礼，爵士风格的。"</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">)</span>
+
+    <span class="token keyword">for</span> message <span class="token keyword">in</span> response<span class="token punctuation">[</span><span class="token string">"messages"</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+        message<span class="token punctuation">.</span>pretty_print<span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+
+asyncio<span class="token punctuation">.</span>run<span class="token punctuation">(</span>main<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+
+
 <h1 id="第4章-Agentic-RAG"><a href="#第4章-Agentic-RAG" class="headerlink" title="第4章. Agentic RAG"></a>第4章. Agentic RAG</h1><p>大型语言模型（LLMs）功能强大，但存在几个关键局限性：</p>
 <ul>
 <li>知识局限性：模型的回答都来自于训练数据，对于完全未接触过的专业领域，无法给出正确的答案</li>
@@ -7079,7 +7629,64 @@ def try_rag(query: str):
 <li><code>page_content</code>: 文档内容</li>
 <li><code>metadata</code>: 元数据（如来源、页码等）</li>
 </ul>
-<p>下面，我们以PDF文档加载为例，看看LangChain的Document Loader如何使用。</p>
+<p>下面看几个常用加载器的用法。</p>
+<h5 id="TextLoader"><a href="#TextLoader" class="headerlink" title="TextLoader"></a>TextLoader</h5><p>TextLoader是社区提供的加载器，作用是加载普通的txt文件，这也是最常见的一种文本文件类型，格式简单，没什么好说的，直接看代码。</p>
+<p>示例代码：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_community.document_loaders import TextLoader
+
+# 创建示例文本文件
+with open("resources/sample.txt", "w", encoding="utf-8") as f:
+    f.write("LangChain是用于构建LLM应用的框架。\n")
+    f.write("LangGraph是LangChain的图结构编排库。\n")
+    f.write("LangSmith是调试监控平台。\n")
+
+# 加载文本文件
+loader = TextLoader("resources/sample.txt", encoding="utf-8")
+docs = loader.load()
+
+print(f"加载了 {len(docs)} 个文档")
+print(f"内容: {docs[0].page_content}")
+print(f"元数据: {docs[0].metadata}")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<h5 id="WebBaseLoader"><a href="#WebBaseLoader" class="headerlink" title="WebBaseLoader"></a>WebBaseLoader</h5><p>WebBaseLoader同样是社区提供的加载器，只要给一个url地址，它就能自动读取网页内容，去掉无用的Html、CSS、JS元素，只保留普通文本数据。</p>
+<p>示例：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_community.document_loaders import WebBaseLoader
+
+# 加载网页内容
+loader = WebBaseLoader(
+    web_paths=["https://docs.langchain.com/oss/python/langchain/rag"],
+)
+docs = loader.load()
+
+print(f"加载了 {len(docs)} 个文档")
+print(f"来源: {docs[0].metadata.get('source', 'unknown')}")
+print(f"内容长度: {len(docs[0].page_content)} 字符")
+print(f"内容预览: {docs[0].page_content[:200]}...")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<h5 id="CSVLoader"><a href="#CSVLoader" class="headerlink" title="CSVLoader"></a>CSVLoader</h5><p>CSVLoader也是社区提供的加载器，它可以加载csv格式的文件，示例代码：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_community.document_loaders.csv_loader import CSVLoader
+
+# 创建示例CSV文件
+import csv
+with open("resources/sample.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(["name", "description", "category"])
+    writer.writerow(["LangChain", "LLM应用开发框架", "AI框架"])
+    writer.writerow(["LangGraph", "图结构编排库", "AI框架"])
+    writer.writerow(["LangSmith", "调试监控平台", "AI工具"])
+
+# 加载CSV文件
+loader = CSVLoader(
+    file_path="resources/sample.csv",
+    source_column="name",  # 用name列作为source
+    encoding="utf-8"
+)
+docs = loader.load()
+
+print(f"加载了 {len(docs)} 行数据")
+for doc in docs:
+    print(f"  [{doc.metadata.get('source', '?')}] {doc.page_content[:100]}")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
 <h5 id="PyPDFLoader"><a href="#PyPDFLoader" class="headerlink" title="PyPDFLoader"></a>PyPDFLoader</h5><p>PyPDFLoader顾名思义，是加载PDF文件的加载器，依赖于pypdf，在LangChain的Community社区对其提供了支持。</p>
 <blockquote>
 <p><strong>注意</strong>：langchain-community不再被langchain官方维护，也不再推荐使用，这里只做演示，不做推荐。</p>
@@ -7339,6 +7946,10 @@ print(docs[0].page_content) # 文档内容
 with open("./resources/output/r2.md", "w", encoding="utf-8") as f:
     f.write(docs[0].page_content)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+<blockquote>
+<p><strong>补充点：<code>langchain-community</code> 正在退役</strong></p>
+<p>从 <code>langchain-community</code> 导入任何东西（包括 <code>TextLoader</code>、<code>WebBaseLoader</code>、<code>CSVLoader</code>）都会弹 <code>DeprecationWarning: langchain-community is being sunset and is no longer actively maintained</code>，官方建议迁到独立的集成包。这几个加载器本身没被单独废弃，还能跑，但新代码别再新增对 community 的依赖：txt / csv 这种简单格式直接用 <code>Document(page_content=..., metadata=...)</code> 自己拼几行更稳；网页抓取用 Tavily 这类专门服务（<code>WebBaseLoader</code> 抓不到 JS 渲染的页面）；PDF 用 MinerU、docling 这类独立包。</p>
+</blockquote>
 <h4 id="文本切分（Text-Splitters）"><a href="#文本切分（Text-Splitters）" class="headerlink" title="文本切分（Text Splitters）"></a>文本切分（Text Splitters）</h4><p>LLM的上下文窗口有限，不能将加载的整个文档扔进去，需要将文档切分成合适大小的块（chunk）。</p>
 <p>但是到底该切多大呢？这可不能随意，因为我们要考虑两点：</p>
 <ul>
@@ -8460,1138 +9071,6 @@ for message in response['messages']:
 你好！我是教资考试助手，可以帮你解答教师资格证考试相关的问题，包括报考条件、考试科目、备考建议等。请问有什么可以帮你的？<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
 <p>Agentic RAG可以自主思考，只在必要的时候调用RAG 。</p>
-<h3 id="构建知识库（旧）"><a href="#构建知识库（旧）" class="headerlink" title="构建知识库（旧）"></a>构建知识库（旧）</h3><p><strong>RAG</strong>（<strong>R</strong>etrieval-<strong>A</strong>ugmented <strong>G</strong>eneration，检索增强生成）是LangChain的核心应用场景之一。它通过从外部知识库检索相关信息来增强LLM的回答质量。</p>
-<p>一个完整的RAG流程分为两大部分：</p>
-<ul>
-<li><strong>知识库构建</strong>：加载文档 → 切分文本 → 向量化 → 存入向量库</li>
-<li><strong>检索生成</strong>：用户提问 → 向量化 → 检索相关文档 → 拼接上下文 → 生成回答</li>
-</ul>
-<p>本章聚焦《知识库构建》部分。</p>
-<p>知识库构建的完整流程如图：</p>
-<img src="/medias/loading.gif" data-original="/2026/12/22/langchain-he-langgraph-ru-men-dao-shi-zhan/wb_KUOtwHix8h.png" width="800">
-
-<h4 id="文档加载（Document-Loaders）-1"><a href="#文档加载（Document-Loaders）-1" class="headerlink" title="文档加载（Document Loaders）"></a>文档加载（Document Loaders）</h4><p>企业真实业务场景中，需要加载的文档类型多种多样，例如：</p>
-<ul>
-<li>PDF</li>
-<li>Word</li>
-<li>Text</li>
-<li>CSV</li>
-<li>Html</li>
-<li>…</li>
-</ul>
-<p>这些不同来源的数据格式、文档结构存在很大的差异，更离谱的是PDF文档中还有很多的扫描件。而RAG系统更擅长的是处理普通文本，因此不管是哪种文档来源，都需要经过处理变成普通文本才能存入向量库。</p>
-<p>但是，如此多不同种类的文档，我们该如何处理呢？</p>
-<p>LangChain提供了丰富的<strong>文档加载器</strong>（<strong>Document Loaders</strong>），支持从各种来源加载文档，例如：</p>
-<ul>
-<li><strong>Webpages</strong>: 将网页内容加载为Document，例如WebBaseLoader</li>
-<li><strong>PDFs</strong>: 将PDF文件加载为Document，例如PyPDF</li>
-<li><strong>CommonFiles</strong>: 各种常见文件类型加载为Document，例如TextLoader、CSVLoader</li>
-<li><strong>Social platforms</strong>: 从社交媒体加载文档，例如Twitter、Reddit</li>
-<li><strong>Messaging services</strong>: 从消息平台加载文档，例如Telegram、WhatsApp、Discord</li>
-<li><strong>Productivity tools</strong>: 从常用的生产力工具中加载文档，例如Figma、Github、Slack</li>
-</ul>
-<p>更多文档加载器参考LangChain官网：<a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/integrations/document_loaders#all-document-loaders">https://docs.langchain.com/oss/python/integrations/document_loaders#all-document-loaders</a></p>
-<p>虽然加载器各不相同，但都实现了BaseLoader接口，因此都具有两个通用方法：</p>
-<ul>
-<li><code>load()</code> : 一次性加载所有文档</li>
-<li><code>lazy_load()</code> : 基于流式传输懒加载文档，适用于大数据集</li>
-</ul>
-<p>所有加载器都将原始数据转换为统一的 <code>Document</code> 对象，包含：</p>
-<ul>
-<li><code>page_content</code>: 文档内容</li>
-<li><code>metadata</code>: 元数据（如来源、页码等）</li>
-</ul>
-<p>接下来，我们就看几个比较常见的加载器。</p>
-<h5 id="TextLoader"><a href="#TextLoader" class="headerlink" title="TextLoader"></a>TextLoader</h5><p>TextLoader是社区提供的加载器，作用是加载普通的txt文件，这也是最常见的一种文本文件类型，格式简单，没什么好说的，直接看代码。</p>
-<p>示例代码：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_community.document_loaders import TextLoader
-
-# 创建示例文本文件
-with open("resources/sample.txt", "w", encoding="utf-8") as f:
-    f.write("LangChain是用于构建LLM应用的框架。\n")
-    f.write("LangGraph是LangChain的图结构编排库。\n")
-    f.write("LangSmith是调试监控平台。\n")
-
-# 加载文本文件
-loader = TextLoader("resources/sample.txt", encoding="utf-8")
-docs = loader.load()
-
-print(f"加载了 {len(docs)} 个文档")
-print(f"内容: {docs[0].page_content}")
-print(f"元数据: {docs[0].metadata}")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h5 id="WebBaseLoader"><a href="#WebBaseLoader" class="headerlink" title="WebBaseLoader"></a>WebBaseLoader</h5><p>WebBaseLoader同样是社区提供的加载器，只要给一个url地址，它就能自动读取网页内容，去掉无用的Html、CSS、JS元素，只保留普通文本数据。</p>
-<p>示例：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_community.document_loaders import WebBaseLoader
-
-# 加载网页内容
-loader = WebBaseLoader(
-    web_paths=["https://docs.langchain.com/oss/python/langchain/rag"],
-)
-docs = loader.load()
-
-print(f"加载了 {len(docs)} 个文档")
-print(f"来源: {docs[0].metadata.get('source', 'unknown')}")
-print(f"内容长度: {len(docs[0].page_content)} 字符")
-print(f"内容预览: {docs[0].page_content[:200]}...")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h5 id="CSVLoader"><a href="#CSVLoader" class="headerlink" title="CSVLoader"></a>CSVLoader</h5><p>CSVLoader也是社区提供的加载器，它可以加载csv格式的文件，示例代码：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_community.document_loaders.csv_loader import CSVLoader
-
-# 创建示例CSV文件
-import csv
-with open("resources/sample.csv", "w", newline="", encoding="utf-8") as f:
-    writer = csv.writer(f)
-    writer.writerow(["name", "description", "category"])
-    writer.writerow(["LangChain", "LLM应用开发框架", "AI框架"])
-    writer.writerow(["LangGraph", "图结构编排库", "AI框架"])
-    writer.writerow(["LangSmith", "调试监控平台", "AI工具"])
-
-# 加载CSV文件
-loader = CSVLoader(
-    file_path="resources/sample.csv",
-    source_column="name",  # 用name列作为source
-    encoding="utf-8"
-)
-docs = loader.load()
-
-print(f"加载了 {len(docs)} 行数据")
-for doc in docs:
-    print(f"  [{doc.metadata.get('source', '?')}] {doc.page_content[:100]}")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h5 id="PyPDFLoader-1"><a href="#PyPDFLoader-1" class="headerlink" title="PyPDFLoader"></a>PyPDFLoader</h5><p>PyPDFLoader顾名思义，是加载PDF文件的加载器，依赖于pypdf，所以需要先安装：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">uv add pypdf<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
-
-<p>PyPDFLoader支持两种模式：</p>
-<ul>
-<li><code>single</code>：整个文档作为一个Document，但是可以自定义文档页与页之间的分隔符</li>
-<li><code>page</code>：每页作为一个Document</li>
-</ul>
-<p>示例：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_community.document_loaders import PyPDFLoader
-
-# 加载PDF文件（整个文档作为一个Document）
-loader = PyPDFLoader(
-    "resources/sample.pdf",
-    mode="single", # single \ page
-    pages_delimiter="\n-------THIS IS A CUSTOM END OF PAGE-------\n" # 自定义页分隔符，可选
-)
-docs = loader.load()
-
-print(f"加载了 {len(docs)} 页")
-print("-"*50)
-print(f"第1页内容: {docs[0].page_content[:15800]}...")
-print("-"*50)
-print(f"元数据: {docs[0].metadata}")  # 包含 source, page 等信息<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h5 id="复杂文本加载工具"><a href="#复杂文本加载工具" class="headerlink" title="复杂文本加载工具"></a>复杂文本加载工具</h5><p>某些行业的PDF文件结构非常复杂，可能包含：左右分栏、复杂表格、图文混排、图片扫描件等情况。</p>
-<p>针对这样的PDF文件就需要用到诸如：文档结构识别模型、多模态模型、表格处理、OCR等专用工具，非常复杂。</p>
-<p>好在市面上已经有很多专业的工具，帮我们实现了这些功能。</p>
-<h6 id="PDF处理高级工具"><a href="#PDF处理高级工具" class="headerlink" title="PDF处理高级工具"></a>PDF处理高级工具</h6><p>常见的复杂PDF处理工具有：</p>
-<table>
-<thead>
-<tr>
-<th><strong>维度</strong></th>
-<th><strong>Docling (IBM)</strong></th>
-<th><strong>Marker</strong></th>
-<th><strong>MinerU (上海AI实验室)</strong></th>
-<th><strong>Unstructured</strong></th>
-</tr>
-</thead>
-<tbody><tr>
-<td>核心定位</td>
-<td>企业级多格式文档处理与AI集成平台</td>
-<td>轻量、快速的PDF/图像转Markdown工具</td>
-<td>高精度中文及复杂文档解析专家</td>
-<td>非结构化数据的通用ETL预处理平台</td>
-</tr>
-<tr>
-<td>开发背景</td>
-<td>IBM苏黎世研究院，现为Linux基金会项目</td>
-<td>个人开发者Vik Paruchuri创建，后获商业支持</td>
-<td>上海人工智能实验室 (OpenDataLab)</td>
-<td>Unstructured Technologies Inc. (商业公司)</td>
-</tr>
-<tr>
-<td><strong>开源协议</strong></td>
-<td>MIT (极其宽松，商用友好)</td>
-<td>GPL-3.0 / 商业授权 (商用受限)</td>
-<td>Apache-2.0 (商用友好)</td>
-<td>Apache-2.0 (核心库开源，高级功能闭源)</td>
-</tr>
-<tr>
-<td><strong>多格式支持</strong></td>
-<td>极强。原生支持 PDF、Word、PPT、Excel、HTML、图片等</td>
-<td>专注于 PDF 及部分图片</td>
-<td>原生支持 PDF、Word、PPT、Excel、HTML、图片等</td>
-<td>全能型。支持数十种文件格式（Epub, EML, Docx 等）</td>
-</tr>
-<tr>
-<td><strong>公式识别 ($LaTeX$)</strong></td>
-<td>支持（通过内置模型解析）</td>
-<td>极强。专门针对论文公式进行了大量黑盒优化</td>
-<td>顶级。内置专门的公式识别模型，学术论文还原度极高</td>
-<td>较弱，通常只做普通文本提取或依赖第三方</td>
-</tr>
-<tr>
-<td><strong>表格提取能力</strong></td>
-<td>优秀（采用 IBM 专门的 Table Transformer 模型）</td>
-<td>良好</td>
-<td>极强。能精准识别复杂表格并转为 HTML/Markdown</td>
-<td>良好（但开源版本较基础，高级提取需付费 API）</td>
-</tr>
-<tr>
-<td><strong>多栏/复杂排版</strong></td>
-<td>极强（对多栏阅读顺序的恢复非常精准）</td>
-<td>优秀（基于启发式规则和模型结合）</td>
-<td>极强。对双栏、多栏论文的去页眉页脚及版面分析极佳</td>
-<td>良好（依赖分区模型，但在极端复杂排版下可能错序）</td>
-</tr>
-<tr>
-<td><strong>性能与速度</strong></td>
-<td>综合性能均衡，一篇学术基准论文中表现最优（RAG准确率达94.1%）</td>
-<td>速度最快，在H100 GPU批处理模式下可达25页/秒，单页约0.6秒</td>
-<td>处理速度较快，约为200页/分钟，私有化部署下200页文档解析需18秒</td>
-<td>速度一般，但通过API和多种分割策略，可在速度与质量间权衡</td>
-</tr>
-<tr>
-<td><strong>RAG 生态对接</strong></td>
-<td>原生深度集成 LangChain 和 LlamaIndex</td>
-<td>需要手动处理输出的 Markdown</td>
-<td>适合作为预处理流，生态对接需自行封装</td>
-<td>管道（Pipeline）生态极其成熟，原生适配各种向量数据库</td>
-</tr>
-</tbody></table>
-<p>总结一下，对于商业友好的开源产品有三款：</p>
-<ul>
-<li>Docling</li>
-<li>MinerU</li>
-<li>Unstructured</li>
-</ul>
-<p>这三款中，文档处理能力最强的有两个：</p>
-<ul>
-<li>Docling</li>
-<li>MinerU</li>
-</ul>
-<p>而这两个里，MinerU是国人开发，不管是处理速度还是精度都非常优秀。推荐使用。</p>
-<p>另外，需要说明的是，无论是MinerU还是Docling都是可以本地部署使用的，要追求最佳性能需要本地GPU加速、部署本地视觉模型、OCR、Cuda工具。对于数据隐私要求较高的用户，可以选择本地部署。</p>
-<p>MinerU提供了公共的API服务、桌面客户端、SDK等工具，每天可以免费处理5000个不超过200页的文档，小于20页的文档则不限数量。如果对数据隐私要求不高，而且希望降低运维成本的企业非常友好。</p>
-<p>接下来我们就以MinerU为例来看看这种高级工具的PDF处理能力。</p>
-<h6 id="注册MinerU-1"><a href="#注册MinerU-1" class="headerlink" title="注册MinerU"></a>注册MinerU</h6><p>MinerU的公共API服务提供两种模式：</p>
-<ul>
-<li>🎯 精准解析 API — 需申请 Token，支持单文件/批量、表格/公式/多格式输出，限制页数&lt;=200</li>
-<li>⚡ Agent 轻量解析 API — 免登录，IP 限频防滥用，专为 AI Agent 工作流设计，限制页数&lt;=20</li>
-</ul>
-<p>如果要使用<strong>精准解析</strong>模式，就必须注册账号，开通API Token，不过不用担心，并不需要收费~嘿嘿</p>
-<p>注册地址：<a target="_blank" rel="noopener" href="https://mineru.net/">https://mineru.net/</a></p>
-<p>🔗 <a target="_blank" rel="noopener" href="https://mineru.net/">MinerU | 一站式 PDF 文档解析工具</a></p>
-<h6 id="使用MinerU"><a href="#使用MinerU" class="headerlink" title="使用MinerU"></a>使用MinerU</h6><p>MinerU的API是基于Http协议，理论上我们可以直接基于Http请求调用。不过，这样做太麻烦了。</p>
-<p>MinerU还提供了多种不同的访问API接口的方式，例如：</p>
-<ul>
-<li>基于Skills和MCP</li>
-<li>基于CLI</li>
-<li>基于SDK，支持Python、JS、TS、GO</li>
-<li>基于RAG框架，支持LangChain、Dify、RAGFlow、LlamaIndex等</li>
-<li>…</li>
-</ul>
-<p>详见官方文档：<a target="_blank" rel="noopener" href="https://mineru.net/ecosystem?tab=cli">https://mineru.net/ecosystem?tab=cli</a></p>
-<p>这里重点说两种：</p>
-<ul>
-<li>**SDK **: 原生SDK，兼容性最好，可以自由的处理MinerU解析好的markdown、images、json</li>
-<li><strong>LangChain</strong> : 完美适配LangChain，但解析PDF时只能得到markdown，其它内容无法获取</li>
-</ul>
-<p>MinerU的其它用法可以参考官方教学文档：</p>
-<p>MinerU的本地部署可以参考官方教学文档：</p>
-<h6 id="基于SDK"><a href="#基于SDK" class="headerlink" title="基于SDK"></a><strong>基于SDK</strong></h6><p>首先来说SDK方式，我们先安装依赖：</p>
-<pre class="line-numbers language-Plain" data-language="Plain"><div class="caption"><span>Text</span></div><code class="language-Plain">uv add mineru-open-sdk<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
-
-<p>然后就可以使用了：</p>
-<ul>
-<li>Flash模式：</li>
-</ul>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from mineru import MinerU
-import os
-
-# Flash 模式，无需Token
-# 创建客户端
-client = MinerU()
-# 解析文件
-result = client.flash_extract("./resources/sample.pdf")
-# 输出到本地
-result.save_markdown("./resources/output/r1.md")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<ul>
-<li>Precision模式：</li>
-</ul>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python"># Precision模式，需要Token ，可以到官网申请 https://mineru.net
-# 创建客户端
-client = MinerU(os.getenv("MINERU_TOKEN"))
-# 解析文件，支持各种自定义参数，例如：language、ocr、
-result = client.extract("https://cdn-mineru.openxlab.org.cn/demo/example.pdf")
-# 输出到本地
-result.save_markdown("./resources/output/r2.md", True)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h6 id="基于LangChain-1"><a href="#基于LangChain-1" class="headerlink" title="基于LangChain"></a><strong>基于LangChain</strong></h6><p>基于SDK方式虽然可以读取到图片，但输出格式只是普通文本。如果你的项目是基于LangChain，后续就需要我们自己把markdown封装为LangChain的Document.</p>
-<p>所以，如果你的PDF不包含图片，或者图片中不包含重要信息，完全可以直接使用MinerU官方提供的LangChain版本SDK，解析完成后直接得到LangChain的Document对象。</p>
-<p>首先，同样是安装依赖：</p>
-<pre class="line-numbers language-Plain" data-language="Plain"><div class="caption"><span>Text</span></div><code class="language-Plain">uv add langchain-mineru<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
-
-<p>接着，需要将MinerU的API Token配置到你的.env文件，key必须是 MINERU_TOKEN:</p>
-<pre class="line-numbers language-Plain" data-language="Plain"><div class="caption"><span>Text</span></div><code class="language-Plain">MINERU_TOKEN=M1MTIifQ.eyJqdGkiOiI5.dwadax<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
-
-<p>然后就可以用代码调用了：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_mineru import MinerULoader
-
-# 初始化客户端
-loader = MinerULoader(
-    source="./resources/贵州茅台研报.pdf",
-    mode="flash" # 可选: flash 、 precision
-)
-# 解析文档，返回值直接是LangChain的 Document集合
-docs = loader.load()
-
-print(docs[0].metadata) # 元数据
-# print(docs[0].page_content) # 文档内容
-
-# 写到本地看看
-with open("./resources/output/r5.md", "w", encoding="utf-8") as f:
-    f.write(docs[0].page_content)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h6 id="OCR功能-2"><a href="#OCR功能-2" class="headerlink" title="OCR功能"></a>OCR功能</h6><p>对于扫描件类型的PDF，MinerU处理起来也毫不费力，只需要把OCR参数改为True即可：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_mineru import MinerULoader
-
-# 初始化客户端
-loader = MinerULoader(
-    source="./resources/small_ocr.pdf",
-    mode="precision",
-    ocr= True
-)
-# 解析文档，返回值直接是LangChain的 Document集合
-docs = loader.load()
-
-print(docs[0].metadata) # 元数据
-print(docs[0].page_content) # 文档内容
-
-# 写到本地看看
-with open("./resources/output/r6.md", "w", encoding="utf-8") as f:
-    f.write(docs[0].page_content)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<p>MinerU不仅处理PDF是一把好手，它也能处理Html、ppt、pptx、doc、docx、xls、xlsx、图片等多种格式，理论上有这一种加载器就能满足90%的企业需求了。</p>
-<p>更何况还免费，真香！</p>
-<img src="/medias/loading.gif" data-original="/2026/12/22/langchain-he-langgraph-ru-men-dao-shi-zhan/img_Kv9Db6gd0o.png" width="600">
-
-<h4 id="文本切分（Text-Splitters）-1"><a href="#文本切分（Text-Splitters）-1" class="headerlink" title="文本切分（Text Splitters）"></a>文本切分（Text Splitters）</h4><p>LLM的上下文窗口有限，不能将加载的整个文档扔进去，需要将文档切分成合适大小的块（chunk）。</p>
-<p>但是到底该切多大呢？</p>
-<p>这可不能随意，因为切分大小会直接影响检索质量：</p>
-<ul>
-<li><strong>太大</strong>: 包含过多无关信息，检索精度下降</li>
-<li><strong>太小</strong>: 丢失上下文，语义不完整</li>
-</ul>
-<p>那么，该如何切分出合适大小的chunk呢？</p>
-<p>常见的文档切分策略如下：</p>
-<table>
-<thead>
-<tr>
-<th>策略名称</th>
-<th>核心原理</th>
-<th>✅ 优点</th>
-<th>❌ 缺点</th>
-<th>适用场景</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><strong>固定长度切分</strong></td>
-<td>按预设字符数或Token数切分</td>
-<td>实现简单，速度快，可预测。</td>
-<td>易在句子中间截断，严重破坏语义完整性。</td>
-<td>日志、代码等结构不敏感文本；或作为性能基线。</td>
-</tr>
-<tr>
-<td><strong>递归切分</strong></td>
-<td>按优先级分隔符（如段落<code>\n\n</code> &gt; 句子<code>。</code>）逐级递归分割，直至满足大小要求。</td>
-<td>尊重文档结构，语义完整性好，能动态调整。</td>
-<td>对无标准分隔符的文本效果下降。</td>
-<td><strong>通用首选</strong>，适用于报告、文章等大多数规范文档。</td>
-</tr>
-<tr>
-<td><strong>语义切分</strong></td>
-<td>用嵌入模型计算相邻句子相似度，在低于阈值时切分，识别主题转折点。</td>
-<td>最大限度保持语义连贯性，分块质量高。</td>
-<td>计算成本高，依赖嵌入模型精度。</td>
-<td>对语义完整性要求极高的场景，如学术论文、法律文件。</td>
-</tr>
-<tr>
-<td><strong>结构感知切分</strong></td>
-<td>利用文档元数据（如Markdown/HTML标题）识别逻辑区块进行切分。</td>
-<td>天然符合文档组织逻辑，结构清晰准确。</td>
-<td>需要格式良好的文档，灵活性受限。</td>
-<td>Markdown、网页等有清晰原生结构的文档。</td>
-</tr>
-<tr>
-<td><strong>滑动窗口切分</strong></td>
-<td>固定窗口，通过高重叠率（如20%）滑动生成连续分块，保留上下文。</td>
-<td>上下文连接紧密，避免信息断裂。</td>
-<td>冗余度高，存储和计算开销大。</td>
-<td>可以与其它策略结合</td>
-</tr>
-</tbody></table>
-<p>LangChain对常见的切分策略都有支持，并且提供了统一的接口：TextSplitter，接下来我们就来学习这些文本切分器。</p>
-<p>首先，我们需要安装<code>langchain-text-splitters</code>依赖：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">uv add langchain-text-splitters<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
-
-<h5 id="固定长度切分"><a href="#固定长度切分" class="headerlink" title="固定长度切分"></a>固定长度切分</h5><p>先看最简单的一种，就是固定长度切分，在LangChain里提供了两个实现：</p>
-<ul>
-<li>根据字符大小切分</li>
-<li>根据字节大小切分</li>
-</ul>
-<p>不管哪种都需要用到<code>CharacterTextSplitter</code>这个类。</p>
-<h6 id="CharacterTextSplitter-按字符切分-1"><a href="#CharacterTextSplitter-按字符切分-1" class="headerlink" title="CharacterTextSplitter - 按字符切分"></a>CharacterTextSplitter - 按字符切分</h6><p>最简单的切分方式，属于固定长度切分策略的一种，常见的三个参数：</p>
-<ul>
-<li><code>separator </code>: 分隔符，以此作为分隔的基本单元</li>
-<li><code>chunk_size </code>: 块大小，如果超出则放到下个块</li>
-<li><code>chunk_overlap </code>: 下一块与上一块重叠的大小，也就是滑动窗口切分</li>
-</ul>
-<p>示例：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_text_splitters import CharacterTextSplitter
-
-# 准备一段较长的文本
-long_text = docs[0].page_content
-
-# 创建字符切分器
-text_splitter = CharacterTextSplitter(
-    separator="\n",    # 以换行符作为分隔
-    chunk_size=1000,     # 每块最大1000字符
-    chunk_overlap=200,   # 块之间重叠200字符
-)
-
-# 切分文本
-chunks = text_splitter.split_text(long_text)
-
-print(f"原始文本长度: {len(long_text)} 字符")
-print(f"切分为 {len(chunks)} 个块:\n")
-for i, chunk in enumerate(chunks):
-    print(f"--- Chunk {i+1} ({len(chunk)}字符) ---")
-    print(chunk)
-    print()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h6 id="CharacterTextSplitter-按Token切分-1"><a href="#CharacterTextSplitter-按Token切分-1" class="headerlink" title="CharacterTextSplitter - 按Token切分"></a>CharacterTextSplitter - 按Token切分</h6><p>使用OpenAI开源的tiktoken计算token数量，按token数量切分，更精确地控制发送给LLM的token数。</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_text_splitters import CharacterTextSplitter
-
-# 使用from_tiktoken_encoder，LangChain自带，无需额外安装tiktoken
-token_splitter = CharacterTextSplitter.from_tiktoken_encoder(
-    encoding_name="cl100k_base",    # token分词器编码名
-    chunk_size=1000,                # 每块最多1000 token
-    chunk_overlap=200,              # 块之间重叠200字符
-)
-
-chunks = token_splitter.split_text(long_text)
-
-print(f"原始文本长度: {len(long_text)} 字符")
-print(f"切分为 {len(chunks)} 个块:\n")
-for i, chunk in enumerate(chunks):
-    print(f"--- Chunk {i+1} ({len(chunk)}字符) ---")
-    print(chunk)
-    print()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h5 id="递归字符切分（推荐）-1"><a href="#递归字符切分（推荐）-1" class="headerlink" title="递归字符切分（推荐）"></a>递归字符切分（推荐）</h5><p>LangChain中提供了一个RecursiveCharacterTextSplitter类，实现了递归字符切分。</p>
-<p>这是LangChain推荐的通用文本切分器，在不超过目标块大小的前提下，尽可能保持段落和句子的完整性。</p>
-<p>关键参数如下：</p>
-<table>
-<thead>
-<tr>
-<th>参数</th>
-<th>作用</th>
-<th>默认值 (通常情况)</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>chunk_size</code></td>
-<td>目标块大小 (以字符/token计)。分割器努力让每个块的文本长度不超过这个值。</td>
-<td><code>4000</code></td>
-</tr>
-<tr>
-<td><code>chunk_overlap</code></td>
-<td>块间重叠长度。为了让块与块之间保留一些共同上下文，避免在关键信息处被切断。</td>
-<td><code>200</code></td>
-</tr>
-<tr>
-<td><code>separators</code></td>
-<td>自定义分隔符优先级列表。这是控制分割行为的核心，你可以根据文档格式（如代码、Markdown）调整顺序。</td>
-<td><code>["\n\n", "\n", " ", ""]</code></td>
-</tr>
-<tr>
-<td><code>length_function</code></td>
-<td>长度计算函数。决定用何种方式测量文本长度（例如 <code>len</code> 计字符数，或 <code>tiktoken</code> 计token数）。</td>
-<td><code>len</code></td>
-</tr>
-</tbody></table>
-<p>其切割流程如下：</p>
-<ol>
-<li><p>输入：原始长文本 <code>T</code>，目标块大小 <code>size</code>，一个有序的字符列表 <code>separators</code> (例如：<code>["\n\n", "\n", "。", " ", ""]</code>，优先级从高到低)。</p>
-</li>
-<li><p>第一步（用最高级分隔符尝试）：使用当前优先级最高的分隔符（例如段落分隔符 <code>\n\n</code>）尝试将 <code>T</code> 分割成若干块。</p>
-</li>
-<li><p>检查与判断：</p>
-<ul>
-<li>遍历刚分割出的每一个块。</li>
-<li>如果这个块的长度小于等于 <code>chunk_size</code>，则将其保留为一个最终的文本块。</li>
-<li>如果这个块的长度大于 <code>chunk_size</code>，则不能接受它。</li>
-</ul>
-</li>
-<li><p>递归降级：对于所有大于 <code>chunk_size</code> 的“超大块”，放弃使用当前分隔符，改用下一个优先级更低的分隔符（例如换行符 <code>\n</code>）来对这个“超大块”再次进行分割。</p>
-</li>
-<li><p>重复：重复第 3 步和第 4 步，直到所有块都小于等于 <code>chunk_size</code>。</p>
-</li>
-<li><p>最终手段：如果尝试了所有分隔符，仍然有块大于 <code>chunk_size</code>，那么它会在最后一级分隔符（通常是空字符串 <code>""</code>，即按字符切分）上，强制将文本按 <code>chunk_size</code> 的长度进行硬截断。</p>
-</li>
-</ol>
-<p>示例代码：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_core.documents import Document
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-
-# 创建递归切分器
-recursive_splitter = RecursiveCharacterTextSplitter(
-    chunk_size=2000,
-    chunk_overlap=200,
-    separators=["\n\n", "\n", "。"]  # 优先级从高到低
-)
-
-# 切分文档
-chunks = recursive_splitter.split_documents(docs)
-
-print(f"切分为 {len(chunks)} 个块:\n")
-for i, split in enumerate(chunks):
-    print(f"--- Chunk {i+1} ({len(split.page_content)}字符) ---")
-    print(split.page_content)
-    print()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h5 id="结构感知切分-1"><a href="#结构感知切分-1" class="headerlink" title="结构感知切分"></a>结构感知切分</h5><p>利用文档元数据识别文档本身的逻辑区块进行切分。</p>
-<p>例如：markdown中的多级标题、JSON结构中的字段、Html中的标签等等。</p>
-<p>LangChain都提供了对应不同文档类型的结构感知切分器，例如：</p>
-<ul>
-<li>MarkdownHeaderTextSplitter</li>
-<li>RecursiveJsonSplitter</li>
-<li>HTMLHeaderTextSplitter</li>
-<li>RecursiveCharacterTextSplitter.from_language()</li>
-<li>…</li>
-</ul>
-<p>此处，我们以markdown为例来演示。</p>
-<p>例如，一段markdown文本如下：</p>
-<pre class="line-numbers language-Plain" data-language="Plain"><div class="caption"><span>Text</span></div><code class="language-Plain"># 1.Foo
-
-## 1.1.Bar
-Hi this is Jim
-Hi this is Joe
-
-### 1.1.1.Boo
-Hi this is Lance
-
-## 1.2.Baz
-Hi this is Molly<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<p>示例代码：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_text_splitters import MarkdownHeaderTextSplitter
-
-# markdown数据
-markdown_document = "# 1.Foo\n\n    ## 1.1.Bar\n\nHi this is Jim\n\nHi this is Joe\n\n ### 1.1.1.Boo \n\n Hi this is Lance \n\n ## 1.2.Baz\n\n Hi this is Molly"
-
-# 切分依据，这里是按照三级标题
-headers_to_split_on = [
-    ("#", "Header 1"),
-    ("##", "Header 2"),
-    ("###", "Header 3"),
-]
-
-# 创建切分器
-markdown_splitter = MarkdownHeaderTextSplitter(headers_to_split_on)
-
-# 切分文档
-chunks = markdown_splitter.split_text(markdown_document )
-
-for doc in chunks:
-    print(doc.model_dump_json(indent=2))<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<p>结果：</p>
-<pre class="line-numbers language-JSON" data-language="JSON"><code class="language-JSON">{
-  "id": null,
-  "metadata": {
-    "Header 1": "1.Foo",
-    "Header 2": "1.1.Bar"
-  },
-  "page_content": "Hi this is Jim  \nHi this is Joe",
-  "type": "Document"
-}
-{
-  "id": null,
-  "metadata": {
-    "Header 1": "1.Foo",
-    "Header 2": "1.1.Bar",
-    "Header 3": "1.1.1.Boo"
-  },
-  "page_content": "Hi this is Lance",
-  "type": "Document"
-}
-{
-  "id": null,
-  "metadata": {
-    "Header 1": "1.Foo",
-    "Header 2": "1.2.Baz"
-  },
-  "page_content": "Hi this is Molly",
-  "type": "Document"
-}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h5 id="总结-6"><a href="#总结-6" class="headerlink" title="总结"></a>总结</h5><p>没有绝对正确的文档切分方式，一定要根据具体文档来具体判断。</p>
-<p>如果你采用了MinerU这样的文本加载器，由于其输出的格式通常是Markdown，有严谨的文档结构，那我的建议切分方式是：</p>
-<ul>
-<li>优先采用Markdown的<strong>文档结构切分</strong>，不仅语义完整度高，而且还能记住自己所处的章节</li>
-<li>当基于文档结构切分的块太大时，可以对超过目标size的块采用<strong>递归字符切分</strong>，但要保留header到每一个分块</li>
-</ul>
-<h4 id="向量化（Embeddings）-1"><a href="#向量化（Embeddings）-1" class="headerlink" title="向量化（Embeddings）"></a>向量化（Embeddings）</h4><p>文档切分成块后，下一步就是把文本向量化了。</p>
-<p>向量化是将文本转换为高维向量的过程。语义相似的文本在向量空间中距离更近，这是语义检索的基础。</p>
-<p>目前比较常见的<strong>小规模、开源</strong>文本向量模型有：</p>
-<table>
-<thead>
-<tr>
-<th>模型</th>
-<th>参数量</th>
-<th>维度</th>
-<th>最大长度</th>
-<th>核心特点</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Qwen3-Embedding-0.6B</td>
-<td>0.6B</td>
-<td>1024</td>
-<td>32K</td>
-<td>MTEB多语言榜64.34分，支持MRL维度压缩，多语言能力强</td>
-</tr>
-<tr>
-<td>jina-code-embeddings-0.5B</td>
-<td>0.5B</td>
-<td>896</td>
-<td>32K</td>
-<td>代码检索SOTA，MTEB Code平均78.72%，支持15+编程语言，Last-token池化</td>
-</tr>
-<tr>
-<td>jina-embeddings-v5-omni-nano</td>
-<td>~1.0B</td>
-<td>768</td>
-<td>8K</td>
-<td>全模态(文本/图像/音频/视频/PDF)，冻结底座仅训练0.35%参数，支持MRL维度压缩</td>
-</tr>
-<tr>
-<td>jina-embeddings-v5-omni-small</td>
-<td>~1.6B</td>
-<td>1024</td>
-<td>32K</td>
-<td>全模态四模态平均53.93分，文本侧与v5-text逐字节兼容，MMTEB文本67.0分</td>
-</tr>
-<tr>
-<td>jina-code-embeddings-1.5B</td>
-<td>1.5B</td>
-<td>1536</td>
-<td>32K</td>
-<td>代码检索AVG 79.04%，匹配voyage-code-3闭源模型，支持GGUF量化</td>
-</tr>
-<tr>
-<td>BGE-M3</td>
-<td>0.56B</td>
-<td>1024</td>
-<td>8K</td>
-<td>支持稠密+稀疏+多向量混合检索，MIT协议，多语言表现优异</td>
-</tr>
-<tr>
-<td>all-MiniLM-L6-v2</td>
-<td>~0.08B</td>
-<td>384</td>
-<td>512</td>
-<td>纯英文优化，仅80M参数，推理速度比12层快50%，STS英文表现优</td>
-</tr>
-</tbody></table>
-<p>还有一些<strong>参数规模大</strong>一点的向量模型，性能更强：</p>
-<table>
-<thead>
-<tr>
-<th>模型名称</th>
-<th>开发方</th>
-<th>参数量</th>
-<th>维度</th>
-<th>最大长度</th>
-<th>权威基准表现 (MTEB)</th>
-<th>核心特点与适用场景</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Llama-Embed-Nemotron-8B</td>
-<td>NVIDIA</td>
-<td>8B</td>
-<td>4096</td>
-<td>32K</td>
-<td>MMTEB 排名第 1 (截至2025.10)</td>
-<td>当前的性能之王。基于Llama-3.1-8B，采用了创新的注意力池化机制，在多语言和跨语言任务上表现极佳。</td>
-</tr>
-<tr>
-<td>Qwen3-Embedding-8B</td>
-<td>阿里通义</td>
-<td>8B</td>
-<td>4096</td>
-<td>32K</td>
-<td>MMTEB 排名第 3 (70.58分)</td>
-<td>综合性能极强，紧随NVIDIA之后，是目前开源社区最流行、最成熟的顶级模型之一。</td>
-</tr>
-<tr>
-<td>C2LLM-7B</td>
-<td>蚂蚁集团 &amp; 上海交大</td>
-<td>7B</td>
-<td>-</td>
-<td>-</td>
-<td>MTEB-Code榜单第 1 (80.75分)</td>
-<td>代码检索专用，专为代码理解和检索设计，号称“代码检索新王”。</td>
-</tr>
-<tr>
-<td>gte-Qwen2-7B-instruct</td>
-<td>阿里达摩院</td>
-<td>7B</td>
-<td>3584</td>
-<td>8K</td>
-<td>优秀 (62.51分)</td>
-<td>阿里上一个世代的代表作，性能依然强劲且成熟稳定。</td>
-</tr>
-<tr>
-<td>Gemini Embedding 2</td>
-<td>Google DeepMind</td>
-<td>未公开</td>
-<td>-</td>
-<td>-</td>
-<td>MMTEB 69.9分 (纯文本)</td>
-<td>谷歌官方多模态王牌。原生支持文本、图像、视频、音频的统一向量化，多模态检索能力最强。</td>
-</tr>
-<tr>
-<td>OpenAI text-embedding-3-large</td>
-<td>OpenAI</td>
-<td>-</td>
-<td>3072</td>
-<td>8K</td>
-<td>MTEB约64.8分</td>
-<td>商业API首选，性能强大且稳定，按量付费，适合不想自己部署、追求省心的团队。</td>
-</tr>
-</tbody></table>
-<p>其中的开源模型我们可以本地部署，也可以使用模型平台提供的服务。</p>
-<p>LangChain支持多种Embedding模型平台，你可以自由选择：</p>
-<table>
-<thead>
-<tr>
-<th>模型</th>
-<th>提供方</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>OpenAIEmbeddings</code></td>
-<td>OpenAI</td>
-</tr>
-<tr>
-<td><code>DashScopeEmbeddings</code></td>
-<td>阿里云百炼</td>
-</tr>
-<tr>
-<td><code>HuggingFaceEmbeddings</code></td>
-<td>本地开源模型</td>
-</tr>
-<tr>
-<td><code>OllamaEmbeddings</code></td>
-<td>本地开源模型</td>
-</tr>
-</tbody></table>
-<p>更多LangChain支持的向量模型参考官方文档：<a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/integrations/embeddings">https://docs.langchain.com/oss/python/integrations/embeddings</a></p>
-<h5 id="Ollama-Embeddings-1"><a href="#Ollama-Embeddings-1" class="headerlink" title="Ollama Embeddings"></a>Ollama Embeddings</h5><p>我们先演示下ollama的向量模型。</p>
-<p>注意，ollama只是工具，关键是你基于ollama部署的模型是什么，这一点与Huggingface是类似的。</p>
-<p>比如，我们采用阿里提供的<code>qwen3-embedding:0.6b</code>这个模型，它在小模型中算是效果比较好的一个，不管是Huggingface还是Ollama都支持下载和部署这个模型。</p>
-<p>首先需要安装依赖：</p>
-<pre class="line-numbers language-Plain" data-language="Plain"><div class="caption"><span>Text</span></div><code class="language-Plain">uv add langchain-ollama<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
-
-<p>然后就可以使用了：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_ollama import OllamaEmbeddings
-
-# 创建Embedding模型
-ollama_embeddings = OllamaEmbeddings(
-    model="qwen3-embedding:0.6b",  # 性价比高的模型
-    dimensions=1024  # 可选：减少维度以节省存储
-)
-
-# 向量化单条文本
-text = "我爱上班"
-vector = ollama_embeddings.embed_query(text)
-
-print(f"文本: {text}")
-print(f"向量维度: {len(vector)}")
-print(f"向量前5维: {vector[:5]}")
-
-# 批量向量化
-texts = ["我要躺平", "我爱工作", "拒绝加班"]
-vectors = ollama_embeddings.embed_documents(texts)
-print(f"\n批量向量化: {len(vectors)} 条, 维度: {len(vectors[0])}")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<p>我们自定义一个计算余弦相似度的函数，测试下：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">import numpy as np
-
-def cosine_similarity(vec1, vec2):
-    dot = np.dot(vec1, vec2)
-    return dot / (np.linalg.norm(vec1) * np.linalg.norm(vec2))
-
-# 比较向量相似度，值越大越相似
-for v in vectors:
-    similarity = cosine_similarity(vector, v)
-    print("Cosine Similarity:", similarity)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<p>输出结果：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">Cosine Similarity: 0.40952704102474247
-Cosine Similarity: 0.8738909040875059
-Cosine Similarity: 0.42264466004701556<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
-
-<p>效果不错，“我爱工作”与“我要上班”的相似度值是0.8738909040875059，相似度最高。</p>
-<h5 id="DashScope-Embeddings（阿里云百炼）"><a href="#DashScope-Embeddings（阿里云百炼）" class="headerlink" title="DashScope Embeddings（阿里云百炼）"></a><em>DashScope Embeddings（阿里云百炼）</em></h5><p>阿里云百炼平台也提供了很多文本向量化模型，比如qwen的<code>text-embedding-v3</code>、<code>text-embedding-v4</code>模型。只要注册并配置了阿里云保留的API_KEY，就都能使用。</p>
-<p>示例代码：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python"># 使用阿里云百炼的Embedding服务
-from langchain_community.embeddings import DashScopeEmbeddings
-import os
-
-dashscope_embeddings = DashScopeEmbeddings(
-    model="text-embedding-v3",
-    dashscope_api_key=os.getenv("DASHSCOPE_API_KEY")
-)
-
-# 向量化单条文本
-text = "我爱上班"
-vector = dashscope_embeddings.embed_query(text)
-
-print(f"文本: {text}")
-print(f"向量维度: {len(vector)}")
-print(f"向量前5维: {vector[:5]}")
-
-# 批量向量化
-texts = ["我要躺平", "我爱工作", "拒绝加班"]
-vectors = dashscope_embeddings.embed_documents(texts)
-print(f"\n批量向量化: {len(vectors)} 条, 维度: {len(vectors[0])}")
-
-for v in vectors:
-    similarity = cosine_similarity(vector, v)
-    print("Cosine Similarity:", similarity)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<p>运行结果：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">Cosine Similarity: 0.5254144258464633
-Cosine Similarity: 0.9159621493477776
-Cosine Similarity: 0.6147298238032792<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
-
-<p>能看出准确度比qwen3-embedding:0.6b要高一些。</p>
-<h4 id="向量库（Vector-Stores）-1"><a href="#向量库（Vector-Stores）-1" class="headerlink" title="向量库（Vector Stores）"></a>向量库（Vector Stores）</h4><p>向量库用于存储和检索向量化后的文档。LangChain支持多种向量库：</p>
-<table>
-<thead>
-<tr>
-<th>向量库</th>
-<th>特点</th>
-<th>适用场景</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>InMemoryVectorStore</code></td>
-<td>内存存储，零配置</td>
-<td>开发测试</td>
-</tr>
-<tr>
-<td><code>Chroma</code></td>
-<td>轻量级，支持持久化</td>
-<td>中小规模</td>
-</tr>
-<tr>
-<td><code>FAISS</code></td>
-<td>高性能，支持GPU</td>
-<td>大规模检索</td>
-</tr>
-<tr>
-<td><code>Milvus</code></td>
-<td>高性能，支持GPU</td>
-<td>大规模检索</td>
-</tr>
-</tbody></table>
-<p>更多支持的向量库参考LangChain官方文档：<a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/integrations/vectorstores">https://docs.langchain.com/oss/python/integrations/vectorstores</a></p>
-<p>LangChain提供了统一的VectorStore接口，使你可以用统一的方式调用任意向量库：</p>
-<ul>
-<li><code>add_documents</code>: 添加文档到向量库（不用自己做文本向量化，只要提供好向量模型即可）</li>
-<li><code>delete</code>: 根据id删除某个文档</li>
-<li><code>similarity_search</code>: 基于相似度检索与用户问题有关的文档</li>
-</ul>
-<p>接下来，我们以Chroma为例讲解VectorStore的用法。</p>
-<h5 id="初始化向量库-Chroma"><a href="#初始化向量库-Chroma" class="headerlink" title="初始化向量库-Chroma"></a>初始化向量库-Chroma</h5><p>Chroma支持将向量数据持久化到磁盘，适合中小规模应用。</p>
-<p>首先，需要安装LangChain的Chroma库：</p>
-<pre class="line-numbers language-Plain" data-language="Plain"><div class="caption"><span>Text</span></div><code class="language-Plain">uv add langchain-chroma<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
-
-<p>接着，就可以创建Chroma库了，需要指定在本地存储的文件路径：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_chroma import Chroma
-
-# 创建向量库
-vectorstore = Chroma(
-    collection_name="example_collection",
-    embedding_function=ollama_embeddings,
-    persist_directory="./db/chroma_langchain_db",
-)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h5 id="添加-x2F-删除文档-1"><a href="#添加-x2F-删除文档-1" class="headerlink" title="添加/删除文档"></a>添加/删除文档</h5><p>添加和删除方法：</p>
-<ul>
-<li><code>add_documents</code>：<em>接收</em><code>list[Document]</code>，可以批量添加文档</li>
-<li><code>delete</code>：接收list[str]，也就是id集合，可以根据id批量删除文档</li>
-</ul>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python"># 准备文档，我们用之前读取的Markdown文档来测试
-with open("./resources/output/r5.md", encoding="utf-8") as f:
-    markdown_text = "\n".join(line for line in f.readlines())
-
-# 用递归切分器切分文档
-chunks = recursive_splitter.split_documents(
-    [Document(page_content=markdown_text, metadata={"filename": "r5.md"})]
-)
-# 给文档生成id
-ids=[]
-for i,c in enumerate(chunks):
-    c.id = f"doc_{i+1}"
-    c.metadata['id'] = c.id
-    ids.append(c.id)
-# 删除旧文档
-vectorstore.delete(ids)
-# 添加新文档
-vectorstore.add_documents(chunks)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h5 id="检索文档-1"><a href="#检索文档-1" class="headerlink" title="检索文档"></a>检索文档</h5><p>VectorStore提供了多个检索文档的方法，例如：</p>
-<ul>
-<li><code>search</code>: 通用搜索方法，支持最多样化的参数</li>
-<li><code>similarity_search</code>: 基于相似度的搜索</li>
-<li><code>similarity_search_with_relevance_scores</code>: 基于相似度搜索，并且会返回相似度得分</li>
-<li>…</li>
-</ul>
-<p>我们先看search方法。</p>
-<p>search方法实现文档检索，其核心参数包括：</p>
-<ul>
-<li><code>query</code>: 查询条件</li>
-<li><code>search_type</code>: 查询类型，有3个可选值，<ul>
-<li><code>similarity</code>:相似度检索，等同于<code>similarity_search</code></li>
-<li><code>similarity_score_threshold</code>:会基于相似度分数阈值做过滤的检索，底层是<code>similarity_search_with_relevance_scores</code>，但不返回得分</li>
-<li><code>mmr</code>:先基于相似度检索，再把结果基于mmr算法筛选，提升结果的多样性</li>
-</ul>
-</li>
-</ul>
-<p>其它参数(并不是所有向量库都支持):</p>
-<ul>
-<li><code>k</code>: 要返回的文档数量（默认值：4）</li>
-<li><code>score_threshold</code>: similarity_score的最小关联阈值，低于这个分值的文档会被丢弃</li>
-<li><code>fetch_k</code>: 传递给MMR算法的文档数量（默认：20）</li>
-<li><code>lambda_mult</code>: MMR返回结果的多样性；1表示最小分集，0表示最大分集。(默认值:0.5)</li>
-<li><code>filter</code>: 按文档元数据（metadata）筛选</li>
-</ul>
-<h6 id="相似度检索-1"><a href="#相似度检索-1" class="headerlink" title="相似度检索"></a>相似度检索</h6><p>先来演示search方法，只返回文档，没有得分：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python"># 用户问题
-query = "茅台2025年的市盈率和市净率分别是多少"
-# 相似度检索
-results = vectorstore.search(
-    query=query,
-    search_type="similarity",
-    k = 5,
-)
-
-print(f"查询: {query}\n")
-for i, doc in enumerate(results):
-    print(f"结果 {i+1}: {doc.page_content}")
-    print(f"  元数据: {doc.metadata}")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<p>结果：</p>
-<pre class="line-numbers language-XML" data-language="XML"><code class="language-XML">查询: 茅台2025年的市盈率和市净率分别是多少
-
-结果 1:
-&lt;table&gt;&lt;tr&gt;&lt;td&gt;盈利预测和财务指标&lt;/td&gt;&lt;td&gt;2024&lt;/td&gt;&lt;td&gt;2025&lt;/td&gt;&lt;td&gt;2026E&lt;/td&gt;&lt;td&gt;2027E&lt;/td&gt;&lt;td&gt;2028E&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;营业收入(百万元)&lt;/td&gt;&lt;td&gt;174, 144&lt;/td&gt;&lt;td&gt;172,054&lt;/td&gt;&lt;td&gt;178,496&lt;/td&gt;&lt;td&gt;188,235&lt;/td&gt;&lt;td&gt;202,916&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;(+/-%)&lt;/td&gt;&lt;td&gt;15.7%&lt;/td&gt;&lt;td&gt;-1.2%&lt;/td&gt;&lt;td&gt;3.7%&lt;/td&gt;&lt;td&gt;5.5%&lt;/td&gt;&lt;td&gt;7.8%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;净利润 (百万元)&lt;/td&gt;&lt;td&gt;86228&lt;/td&gt;&lt;td&gt;82320&lt;/td&gt;&lt;td&gt;83979&lt;/td&gt;&lt;td&gt;89481&lt;/td&gt;&lt;td&gt;97659&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;(+/-%)&lt;/td&gt;&lt;td&gt;15.4%&lt;/td&gt;&lt;td&gt;-4.5%&lt;/td&gt;&lt;td&gt;2.0%&lt;/td&gt;&lt;td&gt;6.6%&lt;/td&gt;&lt;td&gt;9.1%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;每股收益 (元)&lt;/td&gt;&lt;td&gt;68.64&lt;/td&gt;&lt;td&gt;65.74&lt;/td&gt;&lt;td&gt;67.06&lt;/td&gt;&lt;td&gt;71.46&lt;/td&gt;&lt;td&gt;77.99&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;EBITMargin&lt;/td&gt;&lt;td&gt;67.9%&lt;/td&gt;&lt;td&gt;66.3%&lt;/td&gt;&lt;td&gt;64.3%&lt;/td&gt;&lt;td&gt;64.4%&lt;/td&gt;&lt;td&gt;65.1%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;净资产收益率 (ROE)&lt;/td&gt;&lt;td&gt;37.0%&lt;/td&gt;&lt;td&gt;33.6%&lt;/td&gt;&lt;td&gt;32.1%&lt;/td&gt;&lt;td&gt;32.0%&lt;/td&gt;&lt;td&gt;33.2%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;市盈率 (PE)&lt;/td&gt;&lt;td&gt;21.2&lt;/td&gt;&lt;td&gt;22.2&lt;/td&gt;&lt;td&gt;21.7&lt;/td&gt;&lt;td&gt;20.4&lt;/td&gt;&lt;td&gt;18.7&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;EV/EBITDA&lt;/td&gt;&lt;td&gt;15.7&lt;/td&gt;&lt;td&gt;16.1&lt;/td&gt;&lt;td&gt;16.0&lt;/td&gt;&lt;td&gt;15.2&lt;/td&gt;&lt;td&gt;14.0&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;市净率 (PB)&lt;/td&gt;&lt;td&gt;7.86&lt;/td&gt;&lt;td&gt;7.47&lt;/td&gt;&lt;td&gt;6.99&lt;/td&gt;&lt;td&gt;6.54&lt;/td&gt;&lt;td&gt;6.21&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
-  元数据: {'filename': 'r5.md', 'id': 'doc_3'}
-结果 2: 资料来源：Wind、国信证券经济研究所预测
-注：摊薄每股收益按最新总股本计算
-## 公司研究·财报点评
-食品饮料·白酒Ⅱ
-证券分析师：张向伟
-证券分析师：张未艾
-021-61761031
-zhangxiangwei@guosen.com.cn zhangweiai@guosen.com.cn S0980523090001 S0980525070005
-## 基础数据
-&lt;table&gt;&lt;tr&gt;&lt;td&gt;投资评级&lt;/td&gt;&lt;td&gt;优于大市 (维持)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;合理估值 收盘价&lt;/td&gt;&lt;td&gt;1458.49元&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;总市值/流通市值&lt;/td&gt;&lt;td&gt;1826424/1826424百万元&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;52周最高价/最低价&lt;/td&gt;&lt;td&gt;1645.00/1322.01元&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;近3个月日均成交额&lt;/td&gt;&lt;td&gt;6551.18百万元&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
-## 市场走势
-资料来源：Wind、国信证券经济研究所整理
-## 相关研究报告
-《贵州茅台（600519.SH）-2025 年释放经营压力，2026 年改革破局》 ——2026-04-18
-《贵州茅台（600519.SH）-革故鼎新，与时偕行，再论茅台的护城河与增长潜力》 ——2026-03-19
-《贵州茅台（600519.SH）-全面推进市场化转型，解决供需适配问题》 ——2026-01-05
-《贵州茅台（600519.SH）-2025Q3 收入同比持平，经营理性务实、行稳致远》 2025-10-30
-《贵州茅台（600519.SH）-2025Q2 收入同比增长 9.2%，公司根据市场调整产品结构》 ——2025-08-13
-  元数据: {'filename': 'r5.md', 'id': 'doc_4'}
-
-结果 3:
-&lt;table&gt;&lt;tr&gt;&lt;td rowspan="2"&gt;项目&lt;/td&gt;&lt;td colspan="3"&gt;原预测 (调整前)&lt;/td&gt;&lt;td colspan="2"&gt;现预测 （调整后）&lt;/td&gt;&lt;td colspan="2"&gt;调整幅度&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;2025A&lt;/td&gt;&lt;td&gt;2026E&lt;/td&gt;&lt;td&gt;2027E&lt;/td&gt;&lt;td&gt;2026E&lt;/td&gt;&lt;td&gt;2027E&lt;/td&gt;&lt;td&gt;2026E&lt;/td&gt;&lt;td&gt;2027E&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;营业收入 (百万元)&lt;/td&gt;&lt;td&gt;172,054&lt;/td&gt;&lt;td&gt;177,612&lt;/td&gt;&lt;td&gt;187,493&lt;/td&gt;&lt;td&gt;178,496&lt;/td&gt;&lt;td&gt;188,235&lt;/td&gt;&lt;td&gt;0.5%&lt;/td&gt;&lt;td&gt;0.4%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;收入同比增速%&lt;/td&gt;&lt;td&gt; -1.20%&lt;/td&gt;&lt;td&gt;3.23%&lt;/td&gt;&lt;td&gt;5.56%&lt;/td&gt;&lt;td&gt;3.74%&lt;/td&gt;&lt;td&gt;5.46%&lt;/td&gt;&lt;td&gt;0.51pcts&lt;/td&gt;&lt;td&gt;-0.11pcts&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;毛利率%&lt;/td&gt;&lt;td&gt;91.34%&lt;/td&gt;&lt;td&gt;90.58%&lt;/td&gt;&lt;td&gt;90.44%&lt;/td&gt;&lt;td&gt;90.08%&lt;/td&gt;&lt;td&gt;89.85%&lt;/td&gt;&lt;td&gt;-0.5pcts&lt;/td&gt;&lt;td&gt;-0.59pcts&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;销售费用率%&lt;/td&gt;&lt;td&gt;4.22%&lt;/td&gt;&lt;td&gt;4.20%&lt;/td&gt;&lt;td&gt;4.00%&lt;/td&gt;&lt;td&gt;4.25%&lt;/td&gt;&lt;td&gt;4.00%&lt;/td&gt;&lt;td&gt;0.05pcts&lt;/td&gt;&lt;td&gt;Opcts&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;归母净利润 (百万元）&lt;/td&gt;&lt;td&gt;82,320&lt;/td&gt;&lt;td&gt;84,658&lt;/td&gt;&lt;td&gt;90,356&lt;/td&gt;&lt;td&gt;83,979&lt;/td&gt;&lt;td&gt;89,481&lt;/td&gt;&lt;td&gt;-0.8%&lt;/td&gt;&lt;td&gt;-1.0%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;归母净利润同比增速%&lt;/td&gt;&lt;td&gt;-4.53%&lt;/td&gt;&lt;td&gt;2.84%&lt;/td&gt;&lt;td&gt;6.73%&lt;/td&gt;&lt;td&gt;2.01%&lt;/td&gt;&lt;td&gt;6.55%&lt;/td&gt;&lt;td&gt;-0.83pcts&lt;/td&gt;&lt;td&gt; -0.18pcts&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;归母净利率%&lt;/td&gt;&lt;td&gt;47.85%&lt;/td&gt;&lt;td&gt;47.66%&lt;/td&gt;&lt;td&gt;48.19%&lt;/td&gt;&lt;td&gt;47.05%&lt;/td&gt;&lt;td&gt;47.54%&lt;/td&gt;&lt;td&gt;-0.62pcts&lt;/td&gt;&lt;td&gt;-0.65pcts&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;EPS(元)&lt;/td&gt;&lt;td&gt;65.74&lt;/td&gt;&lt;td&gt;67.60&lt;/td&gt;&lt;td&gt;72.15&lt;/td&gt;&lt;td&gt;67.06&lt;/td&gt;&lt;td&gt;71.46&lt;/td&gt;&lt;td&gt;-0.8%&lt;/td&gt;&lt;td&gt;-1.0%&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
-  元数据: {'filename': 'r5.md', 'id': 'doc_6'}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h6 id="基于metadata过滤"><a href="#基于metadata过滤" class="headerlink" title="基于metadata过滤"></a>基于metadata过滤</h6><p>我们还可以在检索时基于文档的metadata做过滤：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python"># 用户问题
-query = "茅台2025年的市盈率和市净率分别是多少"
-# 相似度检索
-results = vectorstore.search(
-    query=query,
-    search_type="similarity",
-    k = 5,
-    filter={"id": "doc_3"}
-)
-
-print(f"查询: {query}\n")
-for i, doc in enumerate(results):
-    print(f"结果 {i+1}: {doc.page_content}")
-    print(f"  元数据: {doc.metadata}")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<p>结果中就只剩下id为“doc_3”的了：</p>
-<pre class="line-numbers language-JavaScript" data-language="JavaScript"><code class="language-JavaScript">查询: 茅台2025年的市盈率和市净率分别是多少
-
-结果 1:
-&lt;table&gt;&lt;tr&gt;&lt;td&gt;盈利预测和财务指标&lt;/td&gt;&lt;td&gt;2024&lt;/td&gt;&lt;td&gt;2025&lt;/td&gt;&lt;td&gt;2026E&lt;/td&gt;&lt;td&gt;2027E&lt;/td&gt;&lt;td&gt;2028E&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;营业收入(百万元)&lt;/td&gt;&lt;td&gt;174, 144&lt;/td&gt;&lt;td&gt;172,054&lt;/td&gt;&lt;td&gt;178,496&lt;/td&gt;&lt;td&gt;188,235&lt;/td&gt;&lt;td&gt;202,916&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;(+/-%)&lt;/td&gt;&lt;td&gt;15.7%&lt;/td&gt;&lt;td&gt;-1.2%&lt;/td&gt;&lt;td&gt;3.7%&lt;/td&gt;&lt;td&gt;5.5%&lt;/td&gt;&lt;td&gt;7.8%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;净利润 (百万元)&lt;/td&gt;&lt;td&gt;86228&lt;/td&gt;&lt;td&gt;82320&lt;/td&gt;&lt;td&gt;83979&lt;/td&gt;&lt;td&gt;89481&lt;/td&gt;&lt;td&gt;97659&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;(+/-%)&lt;/td&gt;&lt;td&gt;15.4%&lt;/td&gt;&lt;td&gt;-4.5%&lt;/td&gt;&lt;td&gt;2.0%&lt;/td&gt;&lt;td&gt;6.6%&lt;/td&gt;&lt;td&gt;9.1%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;每股收益 (元)&lt;/td&gt;&lt;td&gt;68.64&lt;/td&gt;&lt;td&gt;65.74&lt;/td&gt;&lt;td&gt;67.06&lt;/td&gt;&lt;td&gt;71.46&lt;/td&gt;&lt;td&gt;77.99&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;EBITMargin&lt;/td&gt;&lt;td&gt;67.9%&lt;/td&gt;&lt;td&gt;66.3%&lt;/td&gt;&lt;td&gt;64.3%&lt;/td&gt;&lt;td&gt;64.4%&lt;/td&gt;&lt;td&gt;65.1%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;净资产收益率 (ROE)&lt;/td&gt;&lt;td&gt;37.0%&lt;/td&gt;&lt;td&gt;33.6%&lt;/td&gt;&lt;td&gt;32.1%&lt;/td&gt;&lt;td&gt;32.0%&lt;/td&gt;&lt;td&gt;33.2%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;市盈率 (PE)&lt;/td&gt;&lt;td&gt;21.2&lt;/td&gt;&lt;td&gt;22.2&lt;/td&gt;&lt;td&gt;21.7&lt;/td&gt;&lt;td&gt;20.4&lt;/td&gt;&lt;td&gt;18.7&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;EV/EBITDA&lt;/td&gt;&lt;td&gt;15.7&lt;/td&gt;&lt;td&gt;16.1&lt;/td&gt;&lt;td&gt;16.0&lt;/td&gt;&lt;td&gt;15.2&lt;/td&gt;&lt;td&gt;14.0&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;市净率 (PB)&lt;/td&gt;&lt;td&gt;7.86&lt;/td&gt;&lt;td&gt;7.47&lt;/td&gt;&lt;td&gt;6.99&lt;/td&gt;&lt;td&gt;6.54&lt;/td&gt;&lt;td&gt;6.21&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
-  元数据: {'id': 'doc_3', 'filename': 'r5.md'}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h6 id="带相似度得分的检索-1"><a href="#带相似度得分的检索-1" class="headerlink" title="带相似度得分的检索"></a>带相似度得分的检索</h6><p>如果调用VectorStore的<code>similarity_search_with_score</code>方法，还可以在检索时返回相似度打分：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python"># 用户问题
-query = "茅台2025年的市盈率和市净率分别是多少"
-# 相似度检索
-results = vectorstore.similarity_search_with_relevance_scores(
-    query=query,
-    # search_type="similarity_score_threshold", 不需要search_type了
-    score_threshold=0.42,
-    k = 5
-)
-
-print(f"查询: {query}\n")
-for doc, score in results:
-    print(f"======文档: {doc.id}，得分：{score}=======")
-    print(f"内容: {doc.page_content}")
-    print(f"元数据: {doc.metadata}")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<p>结果中不仅有文档，还有分数：</p>
-<pre class="line-numbers language-XML" data-language="XML"><code class="language-XML">查询: 茅台2025年的市盈率和市净率分别是多少
-
-======文档: doc_3，得分：0.4654682104883413=======
-内容:
-&lt;table&gt;&lt;tr&gt;&lt;td&gt;盈利预测和财务指标&lt;/td&gt;&lt;td&gt;2024&lt;/td&gt;&lt;td&gt;2025&lt;/td&gt;&lt;td&gt;2026E&lt;/td&gt;&lt;td&gt;2027E&lt;/td&gt;&lt;td&gt;2028E&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;营业收入(百万元)&lt;/td&gt;&lt;td&gt;174, 144&lt;/td&gt;&lt;td&gt;172,054&lt;/td&gt;&lt;td&gt;178,496&lt;/td&gt;&lt;td&gt;188,235&lt;/td&gt;&lt;td&gt;202,916&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;(+/-%)&lt;/td&gt;&lt;td&gt;15.7%&lt;/td&gt;&lt;td&gt;-1.2%&lt;/td&gt;&lt;td&gt;3.7%&lt;/td&gt;&lt;td&gt;5.5%&lt;/td&gt;&lt;td&gt;7.8%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;净利润 (百万元)&lt;/td&gt;&lt;td&gt;86228&lt;/td&gt;&lt;td&gt;82320&lt;/td&gt;&lt;td&gt;83979&lt;/td&gt;&lt;td&gt;89481&lt;/td&gt;&lt;td&gt;97659&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;(+/-%)&lt;/td&gt;&lt;td&gt;15.4%&lt;/td&gt;&lt;td&gt;-4.5%&lt;/td&gt;&lt;td&gt;2.0%&lt;/td&gt;&lt;td&gt;6.6%&lt;/td&gt;&lt;td&gt;9.1%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;每股收益 (元)&lt;/td&gt;&lt;td&gt;68.64&lt;/td&gt;&lt;td&gt;65.74&lt;/td&gt;&lt;td&gt;67.06&lt;/td&gt;&lt;td&gt;71.46&lt;/td&gt;&lt;td&gt;77.99&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;EBITMargin&lt;/td&gt;&lt;td&gt;67.9%&lt;/td&gt;&lt;td&gt;66.3%&lt;/td&gt;&lt;td&gt;64.3%&lt;/td&gt;&lt;td&gt;64.4%&lt;/td&gt;&lt;td&gt;65.1%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;净资产收益率 (ROE)&lt;/td&gt;&lt;td&gt;37.0%&lt;/td&gt;&lt;td&gt;33.6%&lt;/td&gt;&lt;td&gt;32.1%&lt;/td&gt;&lt;td&gt;32.0%&lt;/td&gt;&lt;td&gt;33.2%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;市盈率 (PE)&lt;/td&gt;&lt;td&gt;21.2&lt;/td&gt;&lt;td&gt;22.2&lt;/td&gt;&lt;td&gt;21.7&lt;/td&gt;&lt;td&gt;20.4&lt;/td&gt;&lt;td&gt;18.7&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;EV/EBITDA&lt;/td&gt;&lt;td&gt;15.7&lt;/td&gt;&lt;td&gt;16.1&lt;/td&gt;&lt;td&gt;16.0&lt;/td&gt;&lt;td&gt;15.2&lt;/td&gt;&lt;td&gt;14.0&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;市净率 (PB)&lt;/td&gt;&lt;td&gt;7.86&lt;/td&gt;&lt;td&gt;7.47&lt;/td&gt;&lt;td&gt;6.99&lt;/td&gt;&lt;td&gt;6.54&lt;/td&gt;&lt;td&gt;6.21&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
-元数据: {'filename': 'r5.md', 'id': 'doc_3'}
-
-======文档: doc_4，得分：0.4320618597153335=======
-内容: 资料来源：Wind、国信证券经济研究所预测
-注：摊薄每股收益按最新总股本计算
-## 公司研究·财报点评
-食品饮料·白酒Ⅱ
-证券分析师：张向伟
-证券分析师：张未艾
-021-61761031
-zhangxiangwei@guosen.com.cn zhangweiai@guosen.com.cn S0980523090001 S0980525070005
-## 基础数据
-&lt;table&gt;&lt;tr&gt;&lt;td&gt;投资评级&lt;/td&gt;&lt;td&gt;优于大市 (维持)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;合理估值 收盘价&lt;/td&gt;&lt;td&gt;1458.49元&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;总市值/流通市值&lt;/td&gt;&lt;td&gt;1826424/1826424百万元&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;52周最高价/最低价&lt;/td&gt;&lt;td&gt;1645.00/1322.01元&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;近3个月日均成交额&lt;/td&gt;&lt;td&gt;6551.18百万元&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
-## 市场走势
-资料来源：Wind、国信证券经济研究所整理
-## 相关研究报告
-《贵州茅台（600519.SH）-2025 年释放经营压力，2026 年改革破局》 ——2026-04-18
-《贵州茅台（600519.SH）-革故鼎新，与时偕行，再论茅台的护城河与增长潜力》 ——2026-03-19
-《贵州茅台（600519.SH）-全面推进市场化转型，解决供需适配问题》 ——2026-01-05
-《贵州茅台（600519.SH）-2025Q3 收入同比持平，经营理性务实、行稳致远》 2025-10-30
-《贵州茅台（600519.SH）-2025Q2 收入同比增长 9.2%，公司根据市场调整产品结构》 ——2025-08-13
-  元数据: {'filename': 'r5.md', 'id': 'doc_4'}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h5 id="Chroma-轻量级持久化向量库"><a href="#Chroma-轻量级持久化向量库" class="headerlink" title="Chroma - 轻量级持久化向量库"></a>Chroma - 轻量级持久化向量库</h5><p>Chroma支持将向量数据持久化到磁盘，适合中小规模应用。</p>
-<p>首先，需要安装LangChain的Chroma库：</p>
-<pre class="line-numbers language-Plain" data-language="Plain"><div class="caption"><span>Text</span></div><code class="language-Plain">uv add langchain-chroma<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
-
-<p>接着，就可以创建Chroma库了，需要指定在本地存储的文件路径：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_chroma import Chroma
-
-vectorstore = Chroma(
-    collection_name="example_collection",
-    embedding_function=ollama_embeddings,
-    persist_directory="./db/chroma_langchain_db",
-)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<p>测试：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python"># 用户问题
-query = "茅台2025年的市盈率和市净率分别是多少"
-# 相似度检索
-results = vectorstore.similarity_search(
-    query=query,       # 用户问题
-    k = 5# 返回Top k
-)
-
-print(f"查询: {query}\n")
-for i, doc in enumerate(results):
-    print(f"结果 {i+1}: {doc.page_content}")
-    print(f"  元数据: {doc.metadata}")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<h4 id="检索器（Retriever）"><a href="#检索器（Retriever）" class="headerlink" title="检索器（Retriever）"></a>检索器（Retriever）</h4><p><strong>检索器（Retriever）</strong>是一种接口，能够根据非结构化查询返回文档。它的功能比向量存储更通用。检索器不需要具备存储文档的能力，<strong>只需能够返回文档</strong>即可。</p>
-<p>检索器可以<strong>由向量存储构建</strong>，也可以<strong>由其他数据源构建</strong>，因此使用范围更广。</p>
-<p>检索器接受字符串形式的查询作为输入，并返回一个由文档对象组成的列表作为输出。</p>
-<h5 id="VectorStore转Retriever"><a href="#VectorStore转Retriever" class="headerlink" title="VectorStore转Retriever"></a>VectorStore转Retriever</h5><p>需要注意的是，所有VectorStore都可以转换为检索器。</p>
-<p>VectorStore提供<code>as_retriever()</code>方法将其转换为检索器，可以把调用VectorStore时的参数提前固化，简化后期的查询。</p>
-<p>例如，每次我们都要传入<code>k=3</code>作为参数，我们就可以将其固化，转<code>vectorstore</code>为一个固定每次最多查3条数据的<code>retriever</code>：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">retriever = vectorstore.as_retriever(
-    search_type="similarity",  # 检索类型: similarity, mmr, similarity_score_threshold
-    search_kwargs={"k": 3}     # 返回top-3结果
-)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
-
-<p>以后每次查询就可以直接使用retriever了：</p>
-<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python"># 使用检索器检索
-retrieved_docs = retriever.invoke(query)
-
-print(f"查询: {query}\n")
-for i, doc in enumerate(retrieved_docs):
-    print(f"文档 {i+1}: {doc.page_content}")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-
-<p>当然，除了<code>k</code>以外，你也可以固化更多参数VectorStore支持的参数。但需要注意的是，Retirevers是不会返回得分的。</p>
-<h5 id="其它Retriever"><a href="#其它Retriever" class="headerlink" title="其它Retriever"></a>其它Retriever</h5><p>其它只要能根据query查询文档的数据源都可以称为Retriever，当然需要LangChain支持才可以。</p>
-<p>具体LangChain的支持列表参考官网：</p>
-<p><a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/integrations/retrievers">https://docs.langchain.com/oss/python/integrations/retrievers</a></p>
-<h4 id="总结-7"><a href="#总结-7" class="headerlink" title="总结"></a>总结</h4><p><strong>知识库构建核心组件：</strong></p>
-<table>
-<thead>
-<tr>
-<th>组件</th>
-<th>作用</th>
-<th>常用选择</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Document Loader</td>
-<td>加载原始文档</td>
-<td>MinerU, Docling</td>
-</tr>
-<tr>
-<td>Text Splitter</td>
-<td>切分文档为chunk</td>
-<td>RecursiveCharacterTextSplitter</td>
-</tr>
-<tr>
-<td>Embeddings</td>
-<td>文本转向量</td>
-<td>DashScopeEmbeddings  , BGE-M3, qwen3-embedding:0.6b</td>
-</tr>
-<tr>
-<td>Vector Store</td>
-<td>存储和检索向量</td>
-<td>InMemory(开发), Chroma(中小), Milvus(大规模)</td>
-</tr>
-<tr>
-<td>Retriever</td>
-<td>标准检索接口</td>
-<td>vectorstore.as_retriever()</td>
-</tr>
-</tbody></table>
-<p>关键参数建议：</p>
-<ul>
-<li><strong>chunk_size</strong>: 建议 200~1000，取决于文档类型和模型上下文长度</li>
-<li><strong>chunk_overlap</strong>: 建议 chunk_size 的 10%~20%</li>
-<li><strong>k (检索数量)</strong>: 建议 3~10，太少可能遗漏，太多可能引入噪声</li>
-</ul>
 <h3 id="RAG查询优化"><a href="#RAG查询优化" class="headerlink" title="RAG查询优化"></a>RAG查询优化</h3><p>上一节我们完成了知识库的构建（文档加载→切分→向量化→存储），本节将聚焦于如何构建RAG Agent，将检索与生成结合。</p>
 <p>本章会分为两大部分：</p>
 <ul>
@@ -11304,7 +10783,7 @@ cross-encoder完成,耗时:106.04550002608448ms~
 ==============================AI Message==============================
 《给教师的建议》是**苏霍姆林斯基**（苏联著名教育家）所著的经典教育著作。他的教育思想强调个性全面和谐发展，其著作被誉为“活的教育学”。<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
-<h4 id="总结-8"><a href="#总结-8" class="headerlink" title="总结"></a>总结</h4><h5 id="RAG两种架构对比"><a href="#RAG两种架构对比" class="headerlink" title="RAG两种架构对比"></a>RAG两种架构对比</h5><table>
+<h4 id="总结-6"><a href="#总结-6" class="headerlink" title="总结"></a>总结</h4><h5 id="RAG两种架构对比"><a href="#RAG两种架构对比" class="headerlink" title="RAG两种架构对比"></a>RAG两种架构对比</h5><table>
 <thead>
 <tr>
 <th>维度</th>
@@ -12445,7 +11924,7 @@ RAGAS 评估报告
 <li>想要了解更多 Milvus 的索引信息，可以参考官方文档：<a target="_blank" rel="noopener" href="https://milvus.io/docs/zh/index-explained.md">Index Explained | Milvus Documentation</a></li>
 </ul>
 </blockquote>
-<h4 id="总结-9"><a href="#总结-9" class="headerlink" title="总结"></a>总结</h4><p>Milvus 是面向向量检索的数据库。除了向量之外，它也可以保存字符串、数字、数组等普通字段，并支持对这些字段创建索引和进行条件过滤。</p>
+<h4 id="总结-7"><a href="#总结-7" class="headerlink" title="总结"></a>总结</h4><p>Milvus 是面向向量检索的数据库。除了向量之外，它也可以保存字符串、数字、数组等普通字段，并支持对这些字段创建索引和进行条件过滤。</p>
 <p>Milvus的概念与MySQL很相似：</p>
 <ul>
 <li>MySQL 使用 Table 组织数据，Milvus 使用 Collection；</li>
@@ -15965,7 +15444,7 @@ for message in result['messages']:
 是个天气不错的日子，气温也很舒适，适合外出活动。不过具体的气温和状况可能会随时间变化，建议出门前再留意一下实时天气预报哦。<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
 <p>可以看到，在历史消息中并不包含子图的消息。</p>
-<h3 id="总结-10"><a href="#总结-10" class="headerlink" title="总结"></a>总结</h3><h5 id="六种编排模式速查"><a href="#六种编排模式速查" class="headerlink" title="六种编排模式速查"></a>六种编排模式速查</h5><table>
+<h3 id="总结-8"><a href="#总结-8" class="headerlink" title="总结"></a>总结</h3><h5 id="六种编排模式速查"><a href="#六种编排模式速查" class="headerlink" title="六种编排模式速查"></a>六种编排模式速查</h5><table>
 <thead>
 <tr>
 <th>模式</th>
@@ -17260,7 +16739,7 @@ r4 = app.invoke(
             <br>
             
                 &nbsp;<i class="fas fa-chart-area"></i>&nbsp;站点总字数:&nbsp;<span
-                        class="white-color">1471.3k</span>
+                        class="white-color">1466k</span>
             
             
             
