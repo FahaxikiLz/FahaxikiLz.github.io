@@ -387,14 +387,14 @@
                 
                 <div class="info-break-policy">
                     <i class="far fa-file-word fa-fw"></i>文章字数:&nbsp;&nbsp;
-                    158.1k
+                    159.1k
                 </div>
                 
 
                 
                 <div class="info-break-policy">
                     <i class="far fa-clock fa-fw"></i>阅读时长:&nbsp;&nbsp;
-                    637 分
+                    641 分
                 </div>
                 
 
@@ -763,7 +763,7 @@
 <li><p><strong>请求头</strong>：</p>
 <ul>
 <li>Content-Type: application/json，请求参数的格式，必须是application/json</li>
-<li>Authorization: Bearer <deepseek api="" key="">，上一节创建的API_KEY</deepseek></li>
+<li>Authorization: Bearer <deepseek api key>，上一节创建的API_KEY</deepseek></li>
 </ul>
 </li>
 <li><p><strong>请求体</strong>：json格式，稍后解释</p>
@@ -937,7 +937,7 @@ ollama help       # Help about any command<span aria-hidden="true" class="line-n
 <li><p><strong>请求头</strong>：开放平台都需要提供API_KEY来校验权限，本地ollama则不需要</p>
 <ul>
 <li>Content-Type: application/json，请求参数的格式，必须是application/json，稍后解释</li>
-<li>Authorization: Bearer <deepseek api="" key="">，上一节创建的API_KEY</deepseek></li>
+<li>Authorization: Bearer <deepseek api key>，上一节创建的API_KEY</deepseek></li>
 </ul>
 </li>
 <li><p><strong>请求参数</strong>：JSON格式：</p>
@@ -7974,6 +7974,127 @@ for i, chunk in enumerate(chunks):
     print(f"--- Chunk {i+1} ({len(chunk)}字符) ---")
     print(chunk)
     print()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<h5 id="滑动窗口切分"><a href="#滑动窗口切分" class="headerlink" title="滑动窗口切分"></a>滑动窗口切分</h5><p>滑动窗口切分指的是让相邻两个块保留一段重复文本，窗口每次向前滑动「块大小 - 重叠大小」的距离。这样跨块的上下文不会被硬切断，检索到某一块时还能看到它前后的一小段。</p>
+<p>LangChain里没有单独的滑动窗口切分器，它就是切分器的<code>chunk_overlap</code>参数：把重叠比例设到块大小的10%~20%，效果就是滑动窗口。</p>
+<p>重叠并不是精确的字符数。切分器先按分隔符切出片段再合并，合并到超过<code>chunk_size</code>时从前一个块尾部保留约<code>chunk_overlap</code>长度的文本；如果块的边界正好落在分隔符上，实际重复的文本可能比设定的少，甚至为0。</p>
+<p>重叠比例越高，上下文越连贯，代价是存储量、向量化和检索结果去重的成本同步上升。</p>
+<p>示例代码：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+doc = """LangChain是用于构建LLM应用的框架，提供了模型、提示词、工具、检索等统一接口。
+LangGraph是LangChain的图结构编排库，用节点和边描述Agent的执行流程。
+LangSmith是调试监控平台，可以追踪每一次模型调用和工具执行。
+向量数据库负责存储知识片段的向量，并支持相似度检索。
+RAG把检索和生成结合起来，先召回相关片段，再交给模型回答。"""
+
+# 窗口100字符，重叠20字符（重叠率20%）
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=100,
+    chunk_overlap=20,
+)
+
+# 切分文档
+chunks = splitter.split_text(doc)
+
+print(f"切分为 {len(chunks)} 个块:\n")
+for i, chunk in enumerate(chunks):
+    print(f"--- Chunk {i+1} ({len(chunk)}字符) ---")
+    print(chunk)
+    print()
+
+# 计算相邻两块实际重复的字符数
+def overlap_len(a, b):
+    n = 0
+    for k in range(1, min(len(a), len(b)) + 1):
+        if a[-k:] == b[:k]:
+            n = k
+    return n
+
+for i in range(len(chunks) - 1):
+    print(f"Chunk{i+1} 与 Chunk{i+2} 实际重叠 {overlap_len(chunks[i], chunks[i+1])} 字符")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<h5 id="语义切分"><a href="#语义切分" class="headerlink" title="语义切分"></a>语义切分</h5><p>语义切分不按字符长度切，而是按句子之间的意思是否连贯来切。做法是先把文本拆成句子，再用嵌入模型把相邻句子向量化，计算相邻句子之间的余弦距离；距离突然变大，说明话题发生了转折，就在这个位置切开。</p>
+<p>LangChain的实现在实验包里，需要额外安装：</p>
+<pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">uv <span class="token function">add</span> langchain-experimental<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<p>关键参数如下：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>作用</th>
+<th>默认值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>embeddings</code></td>
+<td>嵌入模型，必填</td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>buffer_size</code></td>
+<td>向量化时每个句子前后各带几句作为上下文</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td><code>breakpoint_threshold_type</code></td>
+<td>断点阈值的计算方式，可选 <code>percentile</code>、<code>standard_deviation</code>、<code>interquartile</code>、<code>gradient</code></td>
+<td><code>percentile</code></td>
+</tr>
+<tr>
+<td><code>breakpoint_threshold_amount</code></td>
+<td>阈值大小</td>
+<td><code>percentile</code>=95、<code>standard_deviation</code>=3、<code>interquartile</code>=1.5、<code>gradient</code>=95</td>
+</tr>
+<tr>
+<td><code>number_of_chunks</code></td>
+<td>直接指定切成几块，此时不再按阈值判断</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td><code>sentence_split_regex</code></td>
+<td>分句的正则</td>
+<td><code>(?&lt;=[.?!])\s+</code></td>
+</tr>
+<tr>
+<td><code>min_chunk_size</code></td>
+<td>块的最短长度</td>
+<td><code>None</code></td>
+</tr>
+</tbody></table>
+<p>默认的分句正则只认英文的句号、问号、叹号，切中文文本需要自己传正则，例如<code>(?&lt;=[。！？])</code>。</p>
+<p>语义切分在切分之前要调用一次嵌入模型，对整篇文档做向量化，比按字符切分慢，成本也高；好处是块内语义完整，不需要靠重叠去补上下文。</p>
+<p>示例代码：</p>
+<pre class="line-numbers language-Python" data-language="Python"><code class="language-Python">from langchain_experimental.text_splitter import SemanticChunker
+from langchain_community.embeddings import DashScopeEmbeddings
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# 初始化嵌入模型，会自动取.env读取DASHSCOPE_API_KEY
+embeddings = DashScopeEmbeddings(model="text-embedding-v4")
+
+text = """今天天气不错，适合出门散步。周末打算去公园野餐。
+苹果公司发布了新款手机，搭载自研芯片。供应链称其备货充足。
+量子计算近年取得突破，纠错码取得进展。"""
+
+# 创建语义切分器
+splitter = SemanticChunker(
+    embeddings,
+    breakpoint_threshold_type="percentile",   # 阈值计算方式
+    breakpoint_threshold_amount=95,           # 距离超过95分位就切开
+    sentence_split_regex=r"(?&lt;=[。！？])",      # 中文分句
+)
+
+# 切分文档
+chunks = splitter.split_text(text)
+
+print(f"切分为 {len(chunks)} 个块:\n")
+for i, chunk in enumerate(chunks):
+    print(f"--- Chunk {i+1} ({len(chunk)}字符) ---")
+    print(chunk)
+    print()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
 <h5 id="结构感知切分"><a href="#结构感知切分" class="headerlink" title="结构感知切分"></a>结构感知切分</h5><p>所谓<strong>结构感知切分</strong>，就是利用文档元数据识别文档本身的逻辑区块进行切分。</p>
 <p>例如：<strong>markdown</strong>中的多级标题、<strong>JSON</strong>结构中的字段、<strong>Html</strong>中的标签等等。</p>
@@ -16529,7 +16650,7 @@ r4 = app.invoke(
             <br>
             
                 &nbsp;<i class="fas fa-chart-area"></i>&nbsp;站点总字数:&nbsp;<span
-                        class="white-color">1463.2k</span>
+                        class="white-color">1464.1k</span>
             
             
             
